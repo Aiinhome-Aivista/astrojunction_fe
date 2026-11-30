@@ -48,6 +48,7 @@ import { MatchReportSummary, MatchReportFull, saveMatchReport, listMatchReports,
 import { API_ENDPOINTS } from '../config/api_config';
 import { ApiError, api } from '../services/api';
 import { getTranslation } from '../services/translations';
+import { generateKundliMilanPdf } from '../services/fullReportGenerator';
 import {
   formatLocalizedDigits,
   getLocalizedKootaName,
@@ -707,28 +708,18 @@ export const MatchmakingView: React.FC<MatchmakingViewProps> = ({
     const cleanP2 = (partner2.fullName || 'Partner2').trim().replace(/\s+/g, '_');
     const fileName = `Astrological_Counsel_${cleanP1}_and_${cleanP2}.pdf`;
 
-    // Official Backend PDF Engine
+    // Dedicated 2-Page Ashta Koota & Daivajna Counsel Report Generator
     try {
-      if (aiSynthesisId) {
-        await api.downloadFile(API_ENDPOINTS.MATCHMAKING.AI_SYNTHESIS_PDF(aiSynthesisId), fileName);
-        return;
-      }
-      await api.downloadFile(API_ENDPOINTS.MATCHMAKING.AI_SYNTHESIS_GENERATE_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          synthesisId: aiSynthesisId,
-          partner1_name: partner1.fullName || 'Partner 1',
-          partner2_name: partner2.fullName || 'Partner 2',
-          score: matchResult?.totalPoints ?? 0,
-          max_score: matchResult?.maxPoints ?? 36,
-          partner1_manglik_status: (matchResult as any)?.partner1ManglikStatus,
-          partner2_manglik_status: (matchResult as any)?.partner2ManglikStatus,
-          synthesis: aiSynthesis,
-        }),
+      await generateKundliMilanPdf({
+        partner1,
+        partner2,
+        matchResult,
+        aiSynthesis,
+        language: i18n.language || 'bn',
       });
     } catch (apiErr) {
-      console.error('Backend Counsel PDF endpoint error:', apiErr);
-      alert('Failed to generate PDF report. Please ensure the backend server is reachable.');
+      console.error('Kundli Milan PDF error:', apiErr);
+      alert('Failed to generate PDF report. Please try again.');
     } finally {
       setIsGeneratingPdf(false);
     }
@@ -770,44 +761,18 @@ export const MatchmakingView: React.FC<MatchmakingViewProps> = ({
     const lang = i18n.language || 'en';
     const fileName = `Kundli_Milan_${cleanP1}_and_${cleanP2}_${lang}.pdf`;
 
-    // Official Backend PDF Engine (Unified Multi-Language Engine)
+    // Official Unified Client-Side 2-Page Ashta Koota Dossier
     try {
-      const p1Tz = (partner1 as any).timezoneIana || 'Asia/Kolkata';
-      const p2Tz = (partner2 as any).timezoneIana || 'Asia/Kolkata';
-
-      await api.downloadFile(API_ENDPOINTS.MATCHMAKING.GENERATE_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          lang,
-          partner1: {
-            fullName: partner1.fullName || '',
-            birthDate: partner1.birthDate || '',
-            birthTime: partner1.birthTime || '12:00',
-            birthPlace: partner1.birthPlace || '',
-            latitude: partner1.latitude,
-            longitude: partner1.longitude,
-            timezone: p1Tz,
-          },
-          partner2: {
-            fullName: partner2.fullName || '',
-            birthDate: partner2.birthDate || '',
-            birthTime: partner2.birthTime || '12:00',
-            birthPlace: partner2.birthPlace || '',
-            latitude: partner2.latitude,
-            longitude: partner2.longitude,
-            timezone: p2Tz,
-          },
-          matchResult,
-          daivajnaSynthesis: (aiSynthesis as any)?.synthesis || (aiSynthesis as any)?.counsel || (aiSynthesis as any)?.summary || (matchResult as any)?.daivajna_synthesis || '',
-          labels: {
-            'kundliMilan.header.title': t('kundliMilan.title'),
-            'kundliMilan.score.summary_title': t('kundliMilan.gunas_label'),
-          }
-        }),
+      await generateKundliMilanPdf({
+        partner1,
+        partner2,
+        matchResult,
+        aiSynthesis,
+        language: i18n.language || 'bn',
       });
     } catch (apiErr) {
-      console.error('Backend Kundli Milan PDF endpoint error:', apiErr);
-      alert('Failed to generate PDF report. Please ensure the backend server is reachable.');
+      console.error('Kundli Milan PDF error:', apiErr);
+      alert('Failed to generate PDF report. Please try again.');
     } finally {
       setIsGeneratingPdf(false);
     }

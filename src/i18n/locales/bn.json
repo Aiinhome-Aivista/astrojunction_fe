@@ -907,8 +907,13 @@
     },
     "quickTabs": {
       "daily": "দৈনিক",
+      "horoscope": "কুষ্ঠি",
       "kundli": "কুষ্ঠি",
+      "matchmaking": "মিলন",
       "match": "মিলন",
+      "numerology": "সংখ্যাতত্ত্ব",
+      "consultations": "পরামর্শ",
+      "consult": "পরামর্শ",
       "daivajna": "দৈবজ্ঞ"
     },
     "menu": {
@@ -2029,11 +2034,11 @@
     "score_max": "স্কোর: {{score}} / ৩৬ সর্বোচ্চ",
     "values_comparison": "{{partnerA}}: {{valueA}} ↔ {{partnerB}}: {{valueB}}",
     "verdict_details": "ফলাফল বিবরণ:",
-    "tab_kootas": "৮টি কূট বিশ্লেষণ ({{score}}/৩৬)",
-    "tab_doshas": "মাঙ্গলিক ও প্রধান দোষ",
-    "tab_synastry": "পাশ্চাত্য দৃষ্টি ও পঞ্চতত্ত্ব",
-    "tab_counsel": "জ্যোতিষীয় পরামর্শ",
-    "tab_remedies": "প্রতিকার ও শুভ মুহূর্ত",
+    "tab_kootas": "৮টি কূট ({{score}}/৩৬)",
+    "tab_doshas": "মাঙ্গলিক বিচার",
+    "tab_synastry": "পাশ্চাত্য দৃষ্টি",
+    "tab_counsel": "পরামর্শ",
+    "tab_remedies": "প্রতিকার",
     "badge_featured": "বিশেষ",
     "matrix_title": "অষ্টকূট (৮ কূট) শাস্ত্রীয় গণনা তালিকা",
     "kootas": {
@@ -2306,10 +2311,10 @@
     "generating_pdf": "PDF তৈরি হচ্ছে...",
     "download_title": "সম্পূর্ণ সংখ্যাতত্ত্ব ও লো শু গ্রিড রিপোর্ট ডাউনলোড করুন",
     "tabs": {
-      "matrix": "মূলাঙ্ক ও ভাগ্যাঙ্ক সমন্বয়",
-      "loshu": "লো শু ৩x৩ ম্যাজিক গ্রিড ({{count}} তল)",
-      "name_correction": "ক্যালডিয়ান নাম সংশোধন টুল",
-      "remedies": "সংখ্যাতাত্ত্বিক প্রতিকার ও রত্ন"
+      "matrix": "মূলাঙ্ক ও ভাগ্যাঙ্ক",
+      "loshu": "লো শু গ্রিড ({{count}} তল)",
+      "name_correction": "নাম সংশোধন",
+      "remedies": "প্রতিকার ও রত্ন"
     },
     "matrix": {
       "mulank_card_title": "মূলাঙ্ক (চেতনা / চালক সংখ্যা)",

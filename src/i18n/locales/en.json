@@ -334,8 +334,13 @@
     },
     "quickTabs": {
       "daily": "Daily",
+      "horoscope": "Kundli",
       "kundli": "Kundli",
+      "matchmaking": "Match",
       "match": "Match",
+      "numerology": "Lo Shu",
+      "consultations": "Consult",
+      "consult": "Consult",
       "daivajna": "Daivajna"
     },
     "menu": {
@@ -1465,11 +1470,11 @@
     "score_max": "Score: {{score}} / 36 Maximum",
     "values_comparison": "{{partnerA}}: {{valueA}} ↔ {{partnerB}}: {{valueB}}",
     "verdict_details": "Verdict Details:",
-    "tab_kootas": "8 Kootas Breakdown ({{score}}/36)",
-    "tab_doshas": "Manglik & Critical Doshas",
-    "tab_synastry": "Western Synastry & Elements",
-    "tab_counsel": "Astrological Counsel",
-    "tab_remedies": "Remedies & Muhurat",
+    "tab_kootas": "8 Kootas ({{score}}/36)",
+    "tab_doshas": "Manglik & Doshas",
+    "tab_synastry": "Synastry",
+    "tab_counsel": "Counsel",
+    "tab_remedies": "Remedies",
     "badge_featured": "FEATURED",
     "matrix_title": "Ashta Koota (8 Kootas) Classical Scoring Matrix",
     "kootas": {
@@ -1742,10 +1747,10 @@
     "generating_pdf": "Generating PDF...",
     "download_title": "Download full Numerology & Lo Shu magic grid PDF report",
     "tabs": {
-      "matrix": "Mulank & Bhagyank Synthesis",
-      "loshu": "Lo Shu 3x3 Magic Grid ({{count}} Planes)",
-      "name_correction": "Chaldean Name Correction Tool",
-      "remedies": "Numerology Remedies & Gems"
+      "matrix": "Mulank & Bhagyank",
+      "loshu": "Lo Shu Grid ({{count}} Planes)",
+      "name_correction": "Chaldean Name",
+      "remedies": "Remedies & Gems"
     },
     "matrix": {
       "mulank_card_title": "Mulank (Psychic / Driver Number)",

@@ -35,6 +35,7 @@ import { getTranslation } from '../services/translations';
 import { calculateVedicChart } from '../services/astroEngine';
 import { api, getToken } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
+import { generateBirthChartPdf } from '../services/fullReportGenerator';
 import { tVedic } from '../i18n';
 import {
   formatLocalizedDigits,
@@ -844,28 +845,16 @@ Your Vedic Ascendant (Lagna) is placed in **Libra (Tula)** under the sacred aste
   const handleDownloadTraditionsPdf = async () => {
     setIsGeneratingPdf(true);
     try {
-      const pName = profile?.fullName || 'Seeker';
-      const safeName = pName.replace(/\s+/g, '_');
-      const dateStr = profile?.birthDate || new Date().toISOString().split('T')[0];
       const lang = i18n.language || 'en';
-      const fileName = `AstroJunction_BirthChart_${tradition}_${safeName}_${dateStr}_${lang}.pdf`;
-
-      await api.downloadFile(API_ENDPOINTS.BIRTH_CHART.GENERATE_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          lang,
-          profile,
-          chartData,
-          tradition,
-          traditionSynthesis: aiInterpretation,
-          labels: {
-            'birthChart.pdf.report_title': t('birthChart.pdf.report_title', 'VEDIC BIRTH CHART & NATAL ANALYSIS'),
-          }
-        }),
+      await generateBirthChartPdf({
+        profile,
+        tradition: tradition || 'parashari',
+        language: lang,
+        chartData,
       });
     } catch (err: any) {
       console.error('Failed to generate birth chart traditions PDF:', err);
-      alert(err?.message || 'Failed to generate PDF report. Please ensure the backend server is reachable.');
+      alert(t('birthChart.pdf.error', 'Failed to generate PDF report. Please try again.'));
     } finally {
       setIsGeneratingPdf(false);
     }

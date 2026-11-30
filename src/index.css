@@ -1174,6 +1174,36 @@ samp {
   -webkit-overflow-scrolling: touch;
 }
 
+/* Custom Visible Sleek Golden Horizontal Scrollbar for Tab Bars */
+.astro-horizontal-scroll {
+  overflow-x: auto !important;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin !important;
+  scrollbar-color: #C9A050 rgba(201, 160, 80, 0.15) !important;
+  scroll-behavior: smooth;
+  padding-bottom: 6px;
+}
+
+.astro-horizontal-scroll::-webkit-scrollbar {
+  height: 4px !important;
+  display: block !important;
+  width: auto !important;
+}
+
+.astro-horizontal-scroll::-webkit-scrollbar-track {
+  background: rgba(201, 160, 80, 0.15) !important;
+  border-radius: 9999px !important;
+}
+
+.astro-horizontal-scroll::-webkit-scrollbar-thumb {
+  background: #C9A050 !important;
+  border-radius: 9999px !important;
+}
+
+.astro-horizontal-scroll::-webkit-scrollbar-thumb:hover {
+  background: #E5C170 !important;
+}
+
 .no-scrollbar::-webkit-scrollbar {
   display: none;
 }

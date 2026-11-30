@@ -1,5 +1,6 @@
 import { api, getToken } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
+import { generateRoadmapPdf } from '../services/fullReportGenerator';
 import React, { useState, useEffect } from 'react';
 import { useTranslation } from 'react-i18next';
 import {
@@ -475,62 +476,19 @@ export const LifeRoadmapView: React.FC<LifeRoadmapViewProps> = ({
   // Comprehensive Multi-Page PDF Report Generator (Exporting ONLY Selected Horizon Guidance)
   const handleDownloadPdfReport = async () => {
     setIsGeneratingPdf(true);
-    const activeHor = normalizeTimeframe(selectedHorizon || '0-5 Years');
-    const cleanName = (profile.fullName || (profile as any)?.name || 'Seeker').trim().replace(/\s+/g, '_');
-    const cleanHorizon = activeHor.replace(/\s+/g, '_');
     const lang = i18n.language || 'en';
-    const fileName = `Vedic_Destiny_Roadmap_${cleanName}_${cleanHorizon}_${lang}.pdf`;
 
-    let availableMilestones = normalizedRoadmap.filter(
-      (m) => m && !isMilestoneLocked(m) && normalizeTimeframe(m.timeframe) === activeHor
-    );
-
-    if (availableMilestones.length === 0) {
-      const fallback = generateCustomRoadmap(profile, chartData);
-      availableMilestones = fallback.filter(
-        (m) => m && !isMilestoneLocked(m) && normalizeTimeframe(m.timeframe) === activeHor
-      );
-    }
-
-    const milestonesToExport = availableMilestones;
-
-    // Server-Side High-Fidelity PDF Download via API
     try {
-      const mappedMilestones = milestonesToExport.map((m) => {
-        const catKey = getCategoryKey(m.category || m.title);
-        const localizedTitle = t(`roadmap.category_names.${catKey}`, m.title || getCategoryDisplayName(m.category));
-        return {
-          ...m,
-          title: localizedTitle,
-          prediction: getLocalizedMilestoneGuidance(m, lang) || (m as any).prediction || (m as any).description || '',
-          guidance: getLocalizedMilestoneGuidance(m, lang) || (m as any).guidance || (m as any).prediction || '',
-          transit: getLocalizedMilestoneTransits(m, lang) || (m as any).transit || (m as any).planetaryTrigger || 'Direct',
-          upaya: getLocalizedMilestoneRemedy(m, lang) || (m as any).upaya || (m as any).remedy || '',
-          status: m.status || 'In-Progress',
-          timeframe: m.timeframe || activeHor,
-        };
-      });
-
-      await api.downloadFile(API_ENDPOINTS.ROADMAP.DOWNLOAD_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          lang,
-          profile,
-          selectedHorizon: activeHor,
-          includeAll: false,
-          roadmap: mappedMilestones,
-          chartData,
-          numerology,
-          strategicGuidance: (milestonesToExport[0] as any)?.guidance || (milestonesToExport[0] as any)?.prediction || '',
-          labels: {
-            'roadmap.header.title': t('roadmap.title'),
-            'roadmap.milestones_title': t('roadmap.card_sections.milestones', 'Timeline Milestones'),
-          }
-        }),
+      await generateRoadmapPdf({
+        profile,
+        tradition: 'parashari',
+        language: lang,
+        chartData,
+        numerology,
       });
     } catch (apiErr) {
-      console.error('Backend Roadmap PDF endpoint error:', apiErr);
-      alert('Failed to generate PDF report. Please ensure the backend server is reachable.');
+      console.error('Roadmap PDF generation error:', apiErr);
+      alert('Failed to generate PDF report. Please try again.');
     } finally {
       setIsGeneratingPdf(false);
     }

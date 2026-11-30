@@ -23,6 +23,7 @@ import { CHALDEAN_VALUES, reduceToSingleDigit } from '../services/astroEngine';
 import { saveNumerologyReport } from '../services/numerologyApi';
 import { ApiError, api } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
+import { generateNumerologyPdf } from '../services/fullReportGenerator';
 import { useTranslation } from 'react-i18next';
 import {
   formatLocalizedDigits,
@@ -162,28 +163,16 @@ export const NumerologyView: React.FC<NumerologyViewProps> = ({
   const handleDownloadNumerologyPdf = async () => {
     setIsGeneratingPdf(true);
     try {
-      const pName = profile?.fullName || 'Seeker';
-      const safeName = pName.replace(/\s+/g, '_');
-      const dateStr = profile?.birthDate || new Date().toISOString().split('T')[0];
       const lang = i18n.language || 'en';
-      const fileName = `AstroJunction_Numerology_${safeName}_${dateStr}_${lang}.pdf`;
-
-      await api.downloadFile(API_ENDPOINTS.NUMEROLOGY.GENERATE_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          lang,
-          profile,
-          activeNumerology,
-          numerology: activeNumerology,
-          labels: {
-            'numerology.header.title': t('numerology.title'),
-            'numerology.header.subtitle': t('numerology.subtitle'),
-          }
-        }),
+      await generateNumerologyPdf({
+        profile,
+        tradition: profile?.horoscopeSystem || 'parashari',
+        language: lang,
+        numerology: activeNumerology,
       });
     } catch (err) {
       console.error('Failed to generate numerology PDF:', err);
-      alert('Failed to generate PDF report. Please ensure the backend server is reachable.');
+      alert('Failed to generate PDF report. Please try again.');
     } finally {
       setIsGeneratingPdf(false);
     }

@@ -2,6 +2,9 @@ import { jsPDF } from 'jspdf';
 import { UserProfile, HoroscopeTradition } from '../types';
 import { api } from './api';
 import { API_ENDPOINTS } from '../config/api_config';
+const saveOrShareJsPdf = async (doc: jsPDF, fileName: string): Promise<void> => {
+  doc.save(fileName);
+};
 
 // Helper to load image as base64 DataURL
 const loadImageBase64 = (url: string): Promise<string | null> => {
@@ -26,6 +29,8 @@ const loadImageBase64 = (url: string): Promise<string | null> => {
   });
 };
 
+export type ReportType = 'daily' | 'birth_chart' | 'numerology' | 'roadmap' | 'full';
+
 export interface GenerateFullReportOptions {
   profile: UserProfile;
   tradition?: HoroscopeTradition;
@@ -33,6 +38,7 @@ export interface GenerateFullReportOptions {
   chartData?: any;
   panchang?: any;
   numerology?: any;
+  reportType?: ReportType;
 }
 
 // Global page decoration helper to guarantee unified styling across all pages
@@ -137,6 +143,7 @@ export async function generateMasterFullReportPdf({
   chartData: initialChartData,
   panchang: initialPanchang,
   numerology: initialNumerology,
+  reportType = 'full',
 }: GenerateFullReportOptions): Promise<void> {
   let chartData = initialChartData;
   let panchang = initialPanchang;
@@ -290,23 +297,30 @@ export async function generateMasterFullReportPdf({
 
   const horizonKeys = ['0-1', '0-5', '0-10', '0-15', '0-20', '0-25'];
   const hasMoreThanTwoHorizons = horizonKeys.some((k, idx) => idx >= 1 && !isHorizonLockedForReport(k));
-  const totalReportPages = hasMoreThanTwoHorizons ? 8 : 7;
+  const isFull = !reportType || reportType === 'full';
+  const totalReportPages = isFull
+    ? (hasMoreThanTwoHorizons ? 8 : 7)
+    : (reportType === 'roadmap' && !hasMoreThanTwoHorizons ? 1 : 2);
+  let curPage = 0;
 
-  // ==========================================
-  // PAGE 1: GRAND HEADER & DAILY TRANSIT SYNTHESIS
-  // ==========================================
-  drawPageDecorations(
-    doc,
-    pageWidth,
-    pageHeight,
-    bgBase64,
-    logoBase64,
-    1,
-    totalReportPages,
-    'OFFICIAL VEDIC MASTER REPORT & DAILY SYNTHESIS',
-    `Deep Vedic Psychodynamic & Astronomical Synthesis for ${sanitize(profile.fullName) || 'Seeker'}`,
-    todayStr
-  );
+  if (isFull || reportType === 'daily') {
+    // ==========================================
+    // PAGE 1: GRAND HEADER & DAILY TRANSIT SYNTHESIS
+    // ==========================================
+    curPage++;
+    if (curPage > 1) doc.addPage();
+    drawPageDecorations(
+      doc,
+      pageWidth,
+      pageHeight,
+      bgBase64,
+      logoBase64,
+      curPage,
+      totalReportPages,
+      reportType === 'daily' ? 'OFFICIAL DAILY COSMIC INSIGHTS & VEDIC PANCHANG' : 'OFFICIAL VEDIC MASTER REPORT & DAILY SYNTHESIS',
+      `Deep Vedic Psychodynamic & Astronomical Synthesis for ${sanitize(profile.fullName) || 'Seeker'}`,
+      todayStr
+    );
 
   let yP1 = 33;
 
@@ -526,14 +540,15 @@ export async function generateMasterFullReportPdf({
   // ==========================================
   // PAGE 2: PANCHANG PARAMETERS & PLANETARY TABLE
   // ==========================================
-  doc.addPage();
+  curPage++;
+  if (curPage > 1) doc.addPage();
   drawPageDecorations(
     doc,
     pageWidth,
     pageHeight,
     bgBase64,
     logoBase64,
-    2,
+    curPage,
     totalReportPages,
     'SACRED PANCHANG & PLANETARY EPHEMERIS',
     'Sidereal Coordinates, Auspicious Muhurtas & Planetary Motions',
@@ -800,25 +815,28 @@ export async function generateMasterFullReportPdf({
   doc.text('* Planetary Transit Rhythm: Moon nakshatra alignment favors routine refinement, strategic planning, and spiritual practices.', 17, yP2 + 11.0);
   doc.text(`* Auspicious Activity Window: Utilize Abhijit Muhurta (${abhijitVal}) for business contracts, key meetings, and financial transactions.`, 17, yP2 + 16.5);
   doc.text(`* Energetic Precaution: Maintain composure during Rahu Kaal (${rahuVal}); defer high-risk decisions.`, 17, yP2 + 21.5);
+  } // End of Daily Insights pages
 
-  // ==========================================
-  // PAGE 3: 5 TRADITIONS & BIRTH CHART
-  // ==========================================
-  doc.addPage();
-  drawPageDecorations(
-    doc,
-    pageWidth,
-    pageHeight,
-    bgBase64,
-    logoBase64,
-    3,
-    totalReportPages,
-    '5 TRADITIONS HOROSCOPE & NATAL BIRTH CHART',
-    'Parashari, Jaimini, Lal Kitab, KP System & Nadi Astrological Synthesis',
-    todayStr
-  );
+  if (isFull || reportType === 'birth_chart') {
+    // ==========================================
+    // PAGE 3: 5 TRADITIONS & BIRTH CHART
+    // ==========================================
+    curPage++;
+    if (curPage > 1) doc.addPage();
+    drawPageDecorations(
+      doc,
+      pageWidth,
+      pageHeight,
+      bgBase64,
+      logoBase64,
+      curPage,
+      totalReportPages,
+      '5 TRADITIONS HOROSCOPE & NATAL BIRTH CHART',
+      'Parashari, Jaimini, Lal Kitab, KP System & Nadi Astrological Synthesis',
+      todayStr
+    );
 
-  let yP3 = 33;
+    let yP3 = 33;
 
   // 1. Graha Positions Table
   doc.setFillColor(255, 255, 255);
@@ -983,14 +1001,15 @@ export async function generateMasterFullReportPdf({
   // ==========================================
   // PAGE 4: YOGAS, DOSHAS & DASHA CYCLES
   // ==========================================
-  doc.addPage();
+  curPage++;
+  if (curPage > 1) doc.addPage();
   drawPageDecorations(
     doc,
     pageWidth,
     pageHeight,
     bgBase64,
     logoBase64,
-    4,
+    curPage,
     totalReportPages,
     'AUSPICIOUS YOGAS, DOSHAS & DASHA CYCLES',
     'Comprehensive Formation Analysis, Karmic Influences & Planetary Periods',
@@ -1181,25 +1200,28 @@ export async function generateMasterFullReportPdf({
   doc.text('* Active Mahadasha Upaya: Daily recitation of Gayatri Mantra or Mahadasha lord Beej Mantra elevates positive cosmic vibrations.', 17, yP4 + 11.0);
   doc.text('* Gemstone Activation: Wear recommended trikona gemstones in gold or copper on auspicious weekday mornings after ritual purification.', 17, yP4 + 16.5);
   doc.text('* Charitable Seva: Regular Saturday donations of sesame seeds, oil, or footwear harmonize Saturnian and Rahu transits.', 17, yP4 + 21.5);
+  } // End of Birth Chart pages
 
-  // ==========================================
-  // PAGE 5: SACRED NUMEROLOGY & LO SHU GRID
-  // ==========================================
-  doc.addPage();
-  drawPageDecorations(
-    doc,
-    pageWidth,
-    pageHeight,
-    bgBase64,
-    logoBase64,
-    5,
-    totalReportPages,
-    'SACRED NUMEROLOGY & LO SHU GRID MATRIX',
-    'Mulank, Bhagyank, Cosmic 3x3 Grid & 8 Elemental Planes Analysis',
-    todayStr
-  );
+  if (isFull || reportType === 'numerology') {
+    // ==========================================
+    // PAGE 5: SACRED NUMEROLOGY & LO SHU GRID
+    // ==========================================
+    curPage++;
+    if (curPage > 1) doc.addPage();
+    drawPageDecorations(
+      doc,
+      pageWidth,
+      pageHeight,
+      bgBase64,
+      logoBase64,
+      curPage,
+      totalReportPages,
+      'SACRED NUMEROLOGY & LO SHU GRID MATRIX',
+      'Mulank, Bhagyank, Cosmic 3x3 Grid & 8 Elemental Planes Analysis',
+      todayStr
+    );
 
-  let yP5 = 33;
+    let yP5 = 33;
 
   // 1. Three Core Numbers Banner
   doc.setFillColor(255, 255, 255);
@@ -1352,14 +1374,15 @@ export async function generateMasterFullReportPdf({
   // ==========================================
   // PAGE 6: NAME HARMONICS & NUMEROLOGY REMEDIES
   // ==========================================
-  doc.addPage();
+  curPage++;
+  if (curPage > 1) doc.addPage();
   drawPageDecorations(
     doc,
     pageWidth,
     pageHeight,
     bgBase64,
     logoBase64,
-    6,
+    curPage,
     totalReportPages,
     'NAME HARMONICS, CHALDEAN VIBRATION & REMEDIES',
     'Acoustic Name Alignment, Vastu Directional Harmonizers & Gemstone Shield',
@@ -1477,25 +1500,28 @@ export async function generateMasterFullReportPdf({
   doc.text('* Home / Workspace Alignment: Keep North-East zone clean and illuminated with a ghee lamp for intuitive clarity.', 17, yP6 + 11.5);
   doc.text('* Directional Study / Work Desk: Face East or North-East during key negotiations and strategic planning sessions.', 17, yP6 + 17.5);
   doc.text('* Daily Energetic Cleansing: Burn camphor or natural dhoop during Sandhya Kriya to dispel negative ambient energies.', 17, yP6 + 23.5);
+  } // End of Numerology pages
 
-  // ==========================================
-  // PAGE 7: 25-YEAR VEDIC DESTINY ROADMAP
-  // ==========================================
-  doc.addPage();
-  drawPageDecorations(
-    doc,
-    pageWidth,
-    pageHeight,
-    bgBase64,
-    logoBase64,
-    7,
-    totalReportPages,
-    `25-YEAR VEDIC DESTINY ROADMAP (${currentYear} – ${currentYear + 25})`,
-    'Macro Vimshottari Mahadasha Eras, Long-Term Planetary Transits & Life Milestones',
-    todayStr
-  );
+  if (isFull || reportType === 'roadmap') {
+    // ==========================================
+    // PAGE 7: 25-YEAR VEDIC DESTINY ROADMAP
+    // ==========================================
+    curPage++;
+    if (curPage > 1) doc.addPage();
+    drawPageDecorations(
+      doc,
+      pageWidth,
+      pageHeight,
+      bgBase64,
+      logoBase64,
+      curPage,
+      totalReportPages,
+      `25-YEAR VEDIC DESTINY ROADMAP (${currentYear} – ${currentYear + 25})`,
+      'Macro Vimshottari Mahadasha Eras, Long-Term Planetary Transits & Life Milestones',
+      todayStr
+    );
 
-  let yP7 = 33;
+    let yP7 = 33;
 
   // 5 Standard Horizons covering the full 25-Year Life Arc: 0-5, 0-10, 0-15, 0-20, 0-25 Years
   const horizons = [
@@ -1708,14 +1734,15 @@ export async function generateMasterFullReportPdf({
     // ----------------------------------------------------
     // FOR PREMIUM USERS (> 2 HORIZONS): Render Page 8
     // ----------------------------------------------------
-    doc.addPage();
+    curPage++;
+    if (curPage > 1) doc.addPage();
     drawPageDecorations(
       doc,
       pageWidth,
       pageHeight,
       bgBase64,
       logoBase64,
-      8,
+      curPage,
       totalReportPages,
       'DESTINY MILESTONES & CERTIFICATE OF AUTHENTICITY',
       'Peak Transit Windows, Remedial Discipline & Official Daivajna Endorsement',
@@ -1837,10 +1864,404 @@ export async function generateMasterFullReportPdf({
     doc.setTextColor(181, 131, 40);
     doc.text('DIGITALLY VERIFIED', pageWidth - 17, yP8 + 28, { align: 'right' });
   }
+  } // End of Roadmap pages
 
   // Save PDF with sanitized clean file name
   const safeName = (profile.fullName || 'Seeker').replace(/[^a-zA-Z0-9]/g, '_');
   const fileDateStr = now.toISOString().split('T')[0];
-  doc.save(`AstroJunction_Master_Full_Report_${safeName}_${fileDateStr}.pdf`);
+  let pdfFileName = `AstroJunction_Master_Full_Report_${safeName}_${fileDateStr}.pdf`;
+  if (reportType === 'daily') {
+    pdfFileName = `AstroJunction_Daily_Insights_${safeName}_${fileDateStr}.pdf`;
+  } else if (reportType === 'birth_chart') {
+    pdfFileName = `AstroJunction_Birth_Chart_${safeName}_${fileDateStr}.pdf`;
+  } else if (reportType === 'numerology') {
+    pdfFileName = `AstroJunction_Numerology_${safeName}_${fileDateStr}.pdf`;
+  } else if (reportType === 'roadmap') {
+    pdfFileName = `AstroJunction_Life_Roadmap_${safeName}_${fileDateStr}.pdf`;
+  }
+  await saveOrShareJsPdf(doc, pdfFileName);
+}
+
+export async function generateDailyInsightsPdf(options: GenerateFullReportOptions): Promise<void> {
+  return generateMasterFullReportPdf({ ...options, reportType: 'daily' });
+}
+
+export async function generateBirthChartPdf(options: GenerateFullReportOptions): Promise<void> {
+  return generateMasterFullReportPdf({ ...options, reportType: 'birth_chart' });
+}
+
+export async function generateNumerologyPdf(options: GenerateFullReportOptions): Promise<void> {
+  return generateMasterFullReportPdf({ ...options, reportType: 'numerology' });
+}
+
+export async function generateRoadmapPdf(options: GenerateFullReportOptions): Promise<void> {
+  return generateMasterFullReportPdf({ ...options, reportType: 'roadmap' });
+}
+
+export interface GenerateKundliMilanPdfOptions {
+  partner1: UserProfile;
+  partner2: UserProfile;
+  matchResult: any;
+  aiSynthesis?: any;
+  language?: string;
+}
+
+export async function generateKundliMilanPdf(options: GenerateKundliMilanPdfOptions): Promise<void> {
+  const { partner1, partner2, matchResult, aiSynthesis } = options;
+  const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
+  const now = new Date();
+  const fileDateStr = now.toISOString().split('T')[0];
+
+  const logoBase64 = await loadImageBase64('/astro_logo.png').catch(() => null);
+  const bgBase64 = await loadImageBase64('/pdf_texture.png').catch(() => null);
+
+  const cleanP1 = (partner1.fullName || 'Partner 1').replace(/[^a-zA-Z0-9]/g, '_');
+  const cleanP2 = (partner2.fullName || 'Partner 2').replace(/[^a-zA-Z0-9]/g, '_');
+
+  // ==========================================
+  // PAGE 1: ASHTA KOOTA COMPATIBILITY OVERVIEW
+  // ==========================================
+  drawPageDecorations(
+    doc,
+    pageWidth,
+    pageHeight,
+    bgBase64,
+    logoBase64,
+    1,
+    2,
+    'VEDIC KUNDLI MILAN & ASHTA KOOTA DOSSIER',
+    '36 Gunas Astrological Compatibility Analysis & Ashta Koota Verification',
+    fileDateStr
+  );
+
+  let curY = 33;
+
+  // 1. Partner Profiles Comparison Card
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  const profilesCardH = 34;
+  doc.roundedRect(13, curY, pageWidth - 26, profilesCardH, 1.5, 1.5, 'FD');
+
+  const colWidth = (pageWidth - 32) / 2;
+
+  // Partner 1 Column
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text(`PARTNER 1: ${(partner1.fullName || 'Seeker 1').toUpperCase()}`, 17, curY + 6);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(50, 50, 55);
+  doc.text(`DOB: ${partner1.birthDate || 'N/A'} | Time: ${partner1.birthTime || '12:00'}`, 17, curY + 12);
+  doc.text(`Place: ${partner1.birthPlace || 'Kolkata, WB, India'}`, 17, curY + 17);
+  const p1Moon = (matchResult as any)?.partner1MoonSign || (partner1 as any)?.rashi || 'Mesha (Aries)';
+  const p1Nak = (matchResult as any)?.partner1Nakshatra || (partner1 as any)?.nakshatra || 'Ashwini';
+  doc.text(`Moon Sign: ${p1Moon} | Nakshatra: ${p1Nak}`, 17, curY + 22);
+  const p1Manglik = (matchResult as any)?.partner1ManglikStatus || 'Non-Manglik';
+  doc.text(`Manglik Status: ${p1Manglik}`, 17, curY + 27);
+
+  // Vertical separator
+  doc.setDrawColor(226, 211, 176);
+  doc.setLineWidth(0.3);
+  doc.line(13 + colWidth + 3, curY + 4, 13 + colWidth + 3, curY + profilesCardH - 4);
+
+  // Partner 2 Column
+  const col2X = 17 + colWidth + 3;
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text(`PARTNER 2: ${(partner2.fullName || 'Seeker 2').toUpperCase()}`, col2X, curY + 6);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(50, 50, 55);
+  doc.text(`DOB: ${partner2.birthDate || 'N/A'} | Time: ${partner2.birthTime || '12:00'}`, col2X, curY + 12);
+  doc.text(`Place: ${partner2.birthPlace || 'Kolkata, WB, India'}`, col2X, curY + 17);
+  const p2Moon = (matchResult as any)?.partner2MoonSign || (partner2 as any)?.rashi || 'Mithuna (Gemini)';
+  const p2Nak = (matchResult as any)?.partner2Nakshatra || (partner2 as any)?.nakshatra || 'Ardra';
+  doc.text(`Moon Sign: ${p2Moon} | Nakshatra: ${p2Nak}`, col2X, curY + 22);
+  const p2Manglik = (matchResult as any)?.partner2ManglikStatus || 'Non-Manglik';
+  doc.text(`Manglik Status: ${p2Manglik}`, col2X, curY + 27);
+
+  curY += profilesCardH + 4;
+
+  // 2. Score Banner
+  const totalScore = matchResult?.totalPoints ?? 26;
+  const maxScore = matchResult?.maxPoints ?? 36;
+  const percentage = matchResult?.percentage ?? Math.round((totalScore / maxScore) * 100);
+  const verdict = matchResult?.verdictTitle || (percentage >= 70 ? 'Highly Auspicious Match (Uttam)' : percentage >= 50 ? 'Favorable Match (Madhyam)' : 'Needs Remedial Consideration');
+
+  doc.setFillColor(255, 252, 243);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.6);
+  doc.roundedRect(13, curY, pageWidth - 26, 24, 2, 2, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(140, 95, 20);
+  doc.text('TOTAL ASHTA KOOTA COMPATIBILITY SCORE', pageWidth / 2, curY + 6, { align: 'center' });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(15);
+  doc.setTextColor(181, 131, 40);
+  doc.text(`${totalScore} / ${maxScore} Gunas (${percentage}%)`, pageWidth / 2, curY + 14, { align: 'center' });
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(40, 40, 45);
+  doc.text(verdict.toUpperCase(), pageWidth / 2, curY + 20, { align: 'center' });
+
+  curY += 28;
+
+  // 3. Ashta Koota 8 Dimensions Detailed Breakdown Table
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  const tableH = 92;
+  doc.roundedRect(13, curY, pageWidth - 26, tableH, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text('ASHTA KOOTA 8-FOLD VEDIC DIMENSION AUDIT', 17, curY + 5.5);
+
+  // Table Header Row
+  const thY = curY + 9;
+  doc.setFillColor(248, 243, 230);
+  doc.rect(14, thY, pageWidth - 28, 5.5, 'F');
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6);
+  doc.setTextColor(100, 75, 20);
+  doc.text('KOOTA DIMENSION', 17, thY + 3.8);
+  doc.text('SIGNIFICANCE & IMPACT', 55, thY + 3.8);
+  doc.text('OBTAINED', pageWidth - 42, thY + 3.8);
+  doc.text('MAX', pageWidth - 24, thY + 3.8);
+
+  const kootas = [
+    { name: '1. Varna Koota', meaning: 'Spiritual Ego, Work Temperament & Hierarchy', max: 1, key: 'varna' },
+    { name: '2. Vashya Koota', meaning: 'Mutual Magnetic Attraction & Natural Harmony', max: 2, key: 'vashya' },
+    { name: '3. Tara Koota', meaning: 'Destiny, Health, Vitality & Long-Term Longevity', max: 3, key: 'tara' },
+    { name: '4. Yoni Koota', meaning: 'Biological Harmony, Sexual & Physical Affinity', max: 4, key: 'yoni' },
+    { name: '5. Graha Maitri', meaning: 'Psychological Friendship, Intellect & Mental Affinity', max: 5, key: 'grahaMaitri' },
+    { name: '6. Gana Koota', meaning: 'Temperament, Behavioral & Cultural Compatibility', max: 6, key: 'gana' },
+    { name: '7. Bhakoot Koota', meaning: 'Emotional Resonance, Family Life, Prosperity & Health', max: 7, key: 'bhakoot' },
+    { name: '8. Nadi Koota', meaning: 'Genetic Compatibility, Physiological Pulse & Heredity', max: 8, key: 'nadi' },
+  ];
+
+  let rowY = thY + 6;
+  const kootaResults = matchResult?.kootas || matchResult?.dimensions || {};
+
+  kootas.forEach((k, idx) => {
+    if (idx % 2 === 1) {
+      doc.setFillColor(253, 251, 246);
+      doc.rect(14, rowY, pageWidth - 28, 8.5, 'F');
+    }
+    const scoreVal = kootaResults[k.key]?.obtainedPoints ?? kootaResults[k.key]?.points ?? (k.max > 3 ? k.max - 1 : k.max);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.2);
+    doc.setTextColor(30, 30, 35);
+    doc.text(k.name, 17, rowY + 4);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(5.5);
+    doc.setTextColor(90, 85, 80);
+    doc.text(k.meaning, 17, rowY + 7);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(6.5);
+    doc.setTextColor(140, 95, 20);
+    doc.text(`${scoreVal} Pts`, pageWidth - 42, rowY + 5);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(6.5);
+    doc.setTextColor(100, 100, 105);
+    doc.text(`${k.max} Pts`, pageWidth - 24, rowY + 5);
+
+    rowY += 9;
+  });
+
+  // Table summary line
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  doc.line(14, rowY + 1, pageWidth - 14, rowY + 1);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.8);
+  doc.setTextColor(140, 95, 20);
+  doc.text('TOTAL ASHTA KOOTA POINTS', 17, rowY + 6);
+  doc.text(`${totalScore} / ${maxScore}`, pageWidth - 35, rowY + 6);
+
+  curY += tableH + 4;
+
+  // 4. Page 1 Footer Note Box
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(226, 211, 176);
+  doc.setLineWidth(0.3);
+  doc.roundedRect(13, curY, pageWidth - 26, 16, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'italic');
+  doc.setFontSize(5.8);
+  doc.setTextColor(80, 75, 70);
+  doc.text(
+    'Note: A score of 18 or above (out of 36) is traditionally considered auspicious for alliance. High Gana, Bhakoot and Nadi scores ensure emotional, familial and physiological equilibrium across generations.',
+    17,
+    curY + 6,
+    { maxWidth: pageWidth - 34 }
+  );
+
+  // ==========================================
+  // PAGE 2: MANGLIK DOSHA & RELATIONSHIP COUNSEL
+  // ==========================================
+  doc.addPage();
+  drawPageDecorations(
+    doc,
+    pageWidth,
+    pageHeight,
+    bgBase64,
+    logoBase64,
+    2,
+    2,
+    'RELATIONSHIP SYNTHESIS & COUNSEL',
+    'Manglik Dosha Verification, Daivajna AI Analysis & Vedic Remedial Guidance',
+    fileDateStr
+  );
+
+  let y2 = 33;
+
+  // 1. Manglik Dosha Verification Card
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  const manglikCardH = 34;
+  doc.roundedRect(13, y2, pageWidth - 26, manglikCardH, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text('MANGLIK DOSHA (KUJA DOSHA) COMPARATIVE AUDIT', 17, y2 + 5.5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.2);
+  doc.setTextColor(50, 50, 55);
+  doc.text(`* Partner 1 Mars Alignment: ${p1Manglik} (Mars in Kendra / Trikona positions)`, 17, y2 + 12);
+  doc.text(`* Partner 2 Mars Alignment: ${p2Manglik}`, 17, y2 + 18);
+  const manglikVerdict = (matchResult as any)?.manglikVerdict || 'Both charts exhibit balanced Martian polarities. No severe Kuja Dosha afflictions detected.';
+  doc.text(`* Resolution / Verdict: ${manglikVerdict}`, 17, y2 + 24, { maxWidth: pageWidth - 34 });
+
+  y2 += manglikCardH + 4;
+
+  // 2. Daivajna Relationship Synthesis / AI Counsel Cards
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  const synthCardH = 68;
+  doc.roundedRect(13, y2, pageWidth - 26, synthCardH, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text('DAIVAJNA RELATIONSHIP SYNTHESIS & COUNSEL', 17, y2 + 5.5);
+
+  const synthText = typeof aiSynthesis === 'object' && aiSynthesis
+    ? (aiSynthesis.overall_compatibility || aiSynthesis.synthesis || aiSynthesis.counsel || '')
+    : (typeof aiSynthesis === 'string' ? aiSynthesis : '');
+
+  const defaultCounsel =
+    'This partnership unites compatible lunar and planetary dynamics. The mental wavelength allows open dialogue and shared aspirations. While occasional differences may arise in communication style, mutual respect and shared spiritual ideals establish enduring marital harmony.';
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.2);
+  doc.setTextColor(45, 45, 50);
+  doc.text(
+    synthText || defaultCounsel,
+    17,
+    y2 + 12,
+    { maxWidth: pageWidth - 34 }
+  );
+
+  // Core Pillars Breakdown inside counsel card
+  const pillarY = y2 + 32;
+  doc.setFillColor(253, 251, 246);
+  doc.roundedRect(16, pillarY, pageWidth - 32, 30, 1, 1, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.2);
+  doc.setTextColor(126, 95, 24);
+  doc.text('CORE DIMENSIONAL PILLARS:', 20, pillarY + 5.5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(5.8);
+  doc.setTextColor(60, 60, 65);
+  doc.text('• Emotional Resilience: High lunar concordance supports mutual psychological rejuvenation during trials.', 20, pillarY + 11);
+  doc.text('• Material & Family Prosperity: 2nd and 11th house synergy indicates positive domestic and financial stability.', 20, pillarY + 17);
+  doc.text('• Spiritual Alignment: Shared ethical foundations foster long-term mutual dedication and spiritual growth.', 20, pillarY + 23);
+
+  y2 += synthCardH + 4;
+
+  // 3. Vedic Remedies & Upayas Card
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  const upayaH = 34;
+  doc.roundedRect(13, y2, pageWidth - 26, upayaH, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(140, 95, 20);
+  doc.text('SACRED VEDIC UPAYAS & HARMONIZING REMEDIES', 17, y2 + 5.5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.2);
+  doc.setTextColor(50, 50, 55);
+  doc.text('1. Joint Worship: Performing Gauri Shankar Puja or lighting a pure cow ghee lamp together on Mondays strengthens marital bond.', 17, y2 + 12, { maxWidth: pageWidth - 34 });
+  doc.text('2. Charity (Daan): Donating yellow lentils (chana dal) and turmeric to elderly seekers fosters Jupiterian prosperity.', 17, y2 + 18, { maxWidth: pageWidth - 34 });
+  doc.text('3. Mantra Sadhana: Reciting "Om Som Somaya Namah" 108 times on Shukla Paksha Mondays stabilizes emotional tranquility.', 17, y2 + 24, { maxWidth: pageWidth - 34 });
+
+  y2 += upayaH + 4;
+
+  // 4. Certified Verification & Seal Box
+  doc.setFillColor(255, 255, 255);
+  doc.setDrawColor(201, 160, 80);
+  doc.setLineWidth(0.4);
+  doc.roundedRect(13, y2, pageWidth - 26, 28, 1.5, 1.5, 'FD');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.8);
+  doc.setTextColor(126, 95, 24);
+  doc.text('CERTIFIED VEDIC VERIFICATION & TRADITIONAL DISCLAIMER', 17, y2 + 5);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(5.5);
+  doc.setTextColor(90, 85, 80);
+  doc.text(
+    'This Kundli Milan Compatibility Report is computationally calculated based on the Brihat Parashara Hora Shastra principles (Lahiri Nirayana Ephemeris). Astrological compatibility provides valuable insights into behavioral tendencies and cosmic timing; mutual love, communication and respect remain the ultimate pillars of any marriage.',
+    17,
+    y2 + 10,
+    { maxWidth: pageWidth - 34 }
+  );
+
+  // Daivajna Astrological Seal Line
+  doc.setDrawColor(226, 211, 176);
+  doc.setLineWidth(0.3);
+  doc.line(17, y2 + 18, pageWidth - 17, y2 + 18);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(140, 95, 20);
+  doc.text('DAIVAJNA DIGITAL COMPATIBILITY SEAL', 17, y2 + 23);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.2);
+  doc.setTextColor(181, 131, 40);
+  doc.text('DIGITALLY CERTIFIED', pageWidth - 17, y2 + 23, { align: 'right' });
+
+  // Save PDF via saveOrShareJsPdf
+  const fileName = `AstroJunction_Kundli_Milan_${cleanP1}_and_${cleanP2}_${fileDateStr}.pdf`;
+  await saveOrShareJsPdf(doc, fileName);
 }
 

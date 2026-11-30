@@ -29,6 +29,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { api, getToken } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
 import { UserProfile, PanchangInfo, NumerologyReport } from '../types';
+import { generateDailyInsightsPdf } from '../services/fullReportGenerator';
 
 const getPlanetForNumber = (num: number): string => {
   const reduced = num > 9 ? num % 9 || 9 : num;
@@ -551,31 +552,18 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
         }
       }
 
-      const pName = profile?.fullName || 'Seeker';
-      const safeName = pName.replace(/\s+/g, '_');
-      const dateStr = panchang?.date || new Date().toISOString().split('T')[0];
-      const fileName = `AstroJunction_Daily_Report_${safeName}_${dateStr}_${lang}.pdf`;
-
-      // 1. Try backend high-fidelity PDF engine first (full Indic font shaping & layout fidelity)
-      await api.downloadFile(API_ENDPOINTS.INSIGHTS.GENERATE_PDF, fileName, {
-        method: 'POST',
-        body: JSON.stringify({
-          lang,
-          profile,
-          panchang,
-          chartData,
-          numerology,
-          aiInsights: currentAi,
-          rituals: getDailyRituals(),
-          labels: {
-            'dailyInsights.header.title': t('dailyInsights.header.title', 'Daily Cosmic Insights & Vedic Panchang'),
-            'dailyInsights.subtitle': t('dailyInsights.subtitle', 'Authentic Vedic Ephemeris & AI Synthesis'),
-          }
-        })
+      // Generate dedicated 2-page Daily Cosmic Insights & Vedic Panchang report
+      await generateDailyInsightsPdf({
+        profile,
+        tradition: profile?.horoscopeSystem || 'parashari',
+        language: lang,
+        chartData,
+        panchang,
+        numerology,
       });
     } catch (err) {
       console.error('Failed to generate daily insights PDF:', err);
-      alert('Failed to generate PDF report. Please ensure the backend server is reachable.');
+      alert(t('dailyInsights.actions.pdfError', 'Failed to generate PDF report. Please try again.'));
     } finally {
       setIsGeneratingPdf(false);
     }
