@@ -4,6 +4,7 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
+import { ROUTE_META } from './seoConfig';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -70,37 +71,6 @@ function liveEnvPlugin() {
   };
 }
 
-const ROUTE_META: Record<string, { title: string; description: string }> = {
-  '/': {
-    title: 'ASTROJUNCTION • Vedic Astrology, Kundli & Daily Horoscope',
-    description: 'Ancient Knowledge • Modern Intelligence. Accurate Vedic Janam Kundli, Daily Panchang & Horoscope, Kundli Milan (Matchmaking), Numerology, and Life Counselling.',
-  },
-  '/about-us': {
-    title: 'About Us • ASTROJUNCTION',
-    description: "Discover AstroJunction's mission to bridge ancient Vedic Jyotish shastra with state-of-the-art computational astrology.",
-  },
-  '/privacy-policy': {
-    title: 'Privacy Policy • ASTROJUNCTION',
-    description: 'Read our privacy policy outlining how personal and astrological data is collected, protected, and safeguarded.',
-  },
-  '/terms-and-conditions': {
-    title: 'Terms & Conditions • ASTROJUNCTION',
-    description: 'Review the terms and conditions governing the use of AstroJunction services, predictions, and consultations.',
-  },
-  '/faq': {
-    title: 'Frequently Asked Questions • ASTROJUNCTION',
-    description: 'Find answers to common questions regarding Vedic astrological calculations, Kundli, and platform features.',
-  },
-  '/cookie-policy': {
-    title: 'Cookie Policy • ASTROJUNCTION',
-    description: 'Information on cookies and local storage usage on AstroJunction.',
-  },
-  '/blogs': {
-    title: 'Vedic Astrology Blogs, Articles & Ancient Wisdom • ASTROJUNCTION',
-    description: 'Explore authentic Vedic astrology, planetary yogas, kundli matching, and spiritual wisdom directly from our masters.',
-  },
-};
-
 function escapeHtml(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
@@ -142,9 +112,19 @@ function injectRouteMeta(baseHtml: string, route: string, origin: string): strin
   <meta property="og:description" content="${escapeHtml(meta.description)}">
   <meta name="twitter:title" content="${escapeHtml(meta.title)}">`;
 
-  return cleaned.includes('<meta charset="UTF-8" />')
+  const withHead = cleaned.includes('<meta charset="UTF-8" />')
     ? cleaned.replace('<meta charset="UTF-8" />', `<meta charset="UTF-8" />\n${injected}`)
     : cleaned.replace(/<head>/i, `<head>\n${injected}`);
+
+  // Replace or inject specific H1 for this route
+  const h1Text = escapeHtml(meta.h1 || meta.title);
+  const h1Html = `<h1 style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0;">${h1Text}</h1>`;
+
+  if (/<h1[^>]*>[\s\S]*?<\/h1>/i.test(withHead)) {
+    return withHead.replace(/<h1[^>]*>[\s\S]*?<\/h1>/i, h1Html);
+  } else {
+    return withHead.replace('<div id="root"', `<div id="root">\n    ${h1Html}`);
+  }
 }
 
 function prerenderMetaPlugin() {
