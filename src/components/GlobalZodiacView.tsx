@@ -41,6 +41,7 @@ import { API_ENDPOINTS } from '../config/api_config';
 import { api } from '../services/api';
 import { sessionTracker } from '../services/sessionTracker';
 import { getTranslation } from '../services/translations';
+import { formatDate, formatNumber, localizeDigitsInText } from '../i18n';
 import { UserProfile } from '../types';
 import {
   ZODIAC_CATEGORIES,
@@ -102,55 +103,40 @@ const stripMarkdownDefensively = (str?: any): string => {
     .trim();
 };
 
-function formatWeekRange(startStr?: string, endStr?: string): string {
+function formatWeekRange(startStr?: string, endStr?: string, lang: string = 'en'): string {
   if (!startStr) return '';
   try {
     const s = new Date(startStr);
-    if (isNaN(s.getTime())) return String(startStr);
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    const sMonth = months[s.getUTCMonth()];
-    const sDay = s.getUTCDate();
-    const sYear = s.getUTCFullYear();
+    if (isNaN(s.getTime())) return localizeDigitsInText(String(startStr), lang);
+    const sText = formatDate(s, lang, { day: 'numeric', month: 'short', year: undefined, timeZone: 'UTC' });
+    const sYear = formatDate(s, lang, { year: 'numeric', month: undefined, day: undefined, timeZone: 'UTC' });
 
     if (endStr) {
       const e = new Date(endStr);
       if (!isNaN(e.getTime())) {
-        const eMonth = months[e.getUTCMonth()];
-        const eDay = e.getUTCDate();
-        const eYear = e.getUTCFullYear();
-        return `${sDay} ${sMonth} - ${eDay} ${eMonth} ${sYear}`;
+        const eText = formatDate(e, lang, { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
+        return `${sText} - ${eText}`;
       }
     }
-    return `${sDay} ${sMonth} ${sYear}`;
+    return `${sText} ${sYear}`;
   } catch {
-    return String(startStr) + (endStr ? ` - ${String(endStr)}` : '');
+    return localizeDigitsInText(String(startStr) + (endStr ? ` - ${String(endStr)}` : ''), lang);
   }
 }
 
-function formatMonthLabel(dateStr?: string): string {
+function formatMonthLabel(dateStr?: string, lang: string = 'en'): string {
   if (!dateStr) return '';
   try {
     const d = new Date(dateStr);
-    if (isNaN(d.getTime())) return String(dateStr);
-    const months = [
-      'January', 'February', 'March', 'April', 'May', 'June',
-      'July', 'August', 'September', 'October', 'November', 'December'
-    ];
-    return `${months[d.getUTCMonth()]} ${d.getUTCFullYear()}`;
+    if (isNaN(d.getTime())) return localizeDigitsInText(String(dateStr), lang);
+    return formatDate(d, lang, { month: 'long', year: 'numeric', day: undefined, timeZone: 'UTC' });
   } catch {
-    return String(dateStr);
+    return localizeDigitsInText(String(dateStr), lang);
   }
 }
 
-function getTodayFormatted(): string {
-  try {
-    const d = new Date();
-    const days = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
-    const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-    return `${days[d.getDay()]}, ${d.getDate()} ${months[d.getMonth()]} ${d.getFullYear()}`;
-  } catch {
-    return new Date().toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' });
-  }
+function getTodayFormatted(lang: string = 'en'): string {
+  return formatDate(new Date(), lang, { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 }
 
 
@@ -626,14 +612,18 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
         <div className="absolute top-0 right-0 -mr-16 -mt-16 w-64 h-64 bg-[#C9A050]/10 rounded-full blur-3xl pointer-events-none" />
         <div className="relative z-10 flex flex-col md:flex-row lg:flex-col xl:flex-row items-start md:items-center lg:items-start xl:items-center justify-between gap-4">
           <div>
-            <div className="flex items-center space-x-2 text-[#F5D07A] text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1.5">
-              <Globe className="w-3.5 h-3.5 text-[#C9A050]" />
+            <div className={`flex items-center space-x-2 text-[10px] sm:text-xs font-bold uppercase tracking-widest mb-1.5 ${
+              isDark ? 'text-[#F5D07A]' : 'text-[#8C6218]'
+            }`}>
+              <Globe className={`w-3.5 h-3.5 ${isDark ? 'text-[#C9A050]' : 'text-[#94691E]'}`} />
               <span>{t('zodiac.title')}</span>
             </div>
             <h2 className="astro-page-header-title text-xl sm:text-2xl font-bold font-serif">
               {t('zodiac.title')}
             </h2>
-            <p className="text-xs sm:text-sm text-[#9E9A90] mt-1 max-w-3xl leading-relaxed">
+            <p className={`text-xs sm:text-sm mt-1 max-w-3xl leading-relaxed text-left ${
+              isDark ? 'text-[#C8C3B8]' : 'text-[#4A443A]'
+            }`}>
               {t('zodiac.subtitle')}
             </p>
           </div>
@@ -666,8 +656,10 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
         </div>
 
         {/* Ayanamsha Note */}
-        <div className="mt-3 pt-3 border-t border-[#2A2A2E]/60 flex items-center space-x-2 text-[10px] sm:text-xs text-[#F5D07A] font-medium">
-          <Compass className="w-3 h-3 flex-shrink-0 text-[#C9A050]" />
+        <div className={`mt-3 pt-3 border-t flex items-center space-x-2 text-[10px] sm:text-xs font-medium ${
+          isDark ? 'border-[#2A2A2E]/60 text-[#F5D07A]' : 'border-[#E8E2D5] text-[#7A5200]'
+        }`}>
+          <Compass className={`w-3 h-3 flex-shrink-0 ${isDark ? 'text-[#C9A050]' : 'text-[#8C6218]'}`} />
           <span>{t('zodiac.ayanamsha_note')}</span>
         </div>
       </div>
@@ -707,7 +699,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
           }`}>
             <div className="flex items-center space-x-1.5 px-3 py-1.5 rounded-md text-xs font-semibold">
               <Calendar className="w-3.5 h-3.5 text-[#C9A050] shrink-0" />
-              <span className={isDark ? 'text-[#C9A050]' : 'text-[#8D6723]'}>{getTodayFormatted()}</span>
+              <span className={isDark ? 'text-[#C9A050]' : 'text-[#8D6723]'}>{getTodayFormatted(currentLang)}</span>
             </div>
           </div>
 
@@ -751,7 +743,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                         : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
-                  {yr}
+                  {formatNumber(yr, currentLang)}
                 </button>
               ))}
             </div>
@@ -829,7 +821,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                 <div className={`text-[11px] mt-0.5 ${
                   isDark ? 'text-[#C9A050]/90' : 'text-[#8D6723]'
                 }`}>
-                  {zodiacSystem === 'tropical' ? sign.tropicalDates : sign.siderealDates}
+                  {localizeDigitsInText(zodiacSystem === 'tropical' ? sign.tropicalDates : sign.siderealDates, currentLang)}
                 </div>
               </div>
 
@@ -840,7 +832,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                 <span className={`font-semibold ${
                   isDark ? 'text-emerald-300' : 'text-emerald-900 font-bold'
                 }`}>
-                  {vitalityMap[sign.id] ?? (zodiacSystem === 'sidereal' ? Math.max(0, sign.vitalityToday - 3) : sign.vitalityToday)}% {t('zodiac.vitality')}
+                  {formatNumber(vitalityMap[sign.id] ?? (zodiacSystem === 'sidereal' ? Math.max(0, sign.vitalityToday - 3) : sign.vitalityToday), currentLang)}% {t('zodiac.vitality')}
                 </span>
               </div>
             </button>
@@ -884,7 +876,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                 <span className="text-[#C9A050] font-semibold">{activeSign.ruler} ({getLocalizedRulerName(activeSign.ruler, currentLang, activeSign.sanskritRuler)})</span>
               </p>
               <div className="text-[11px] text-[#C9A050] mt-0.5">
-                {t('zodiac.dates')}: <span className="font-semibold">{zodiacSystem === 'tropical' ? `${activeSign.tropicalDates} (${t('zodiac.western_tropical')})` : `${activeSign.siderealDates} (${t('zodiac.vedic_sidereal')})`}</span>
+                {t('zodiac.dates')}: <span className="font-semibold">{localizeDigitsInText(zodiacSystem === 'tropical' ? `${activeSign.tropicalDates} (${t('zodiac.western_tropical')})` : `${activeSign.siderealDates} (${t('zodiac.vedic_sidereal')})`, currentLang)}</span>
               </div>
             </div>
           </div>
@@ -934,7 +926,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                     <span>{metric.label}</span>
                   </span>
                   <span className={`font-bold font-mono text-xs ${isDark ? 'text-[#C9A050]' : 'text-[#8D6723]'}`}>
-                    {metric.value}%
+                    {formatNumber(metric.value, currentLang)}%
                   </span>
                 </div>
                 
@@ -1063,7 +1055,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                       return (
                         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border flex items-center space-x-1.5 shadow-xs whitespace-nowrap ${tier.badgeClass}`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${tier.dotClass}`} />
-                          <span>{safeVit}% • {t(`zodiac.timeframes.${timeframe}`)} {t('zodiac.vitality')}</span>
+                          <span>{formatNumber(safeVit, currentLang)}% • {t(`zodiac.timeframes.${timeframe}`)} {t('zodiac.vitality')}</span>
                         </span>
                       );
                     })()
@@ -1078,7 +1070,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                       return (
                         <span className={`text-xs font-bold px-2.5 py-1 rounded-full border flex items-center space-x-1.5 shadow-xs whitespace-nowrap ${details?.tier?.badgeClass || ''}`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${details?.tier?.dotClass || 'bg-emerald-500'}`} />
-                          <span>{details?.score ?? 80}% • {details?.tier?.label || 'Favourable'}</span>
+                          <span>{formatNumber(details?.score ?? 80, currentLang)}% • {details?.tier?.label || 'Favourable'}</span>
                         </span>
                       );
                     })()
@@ -1090,7 +1082,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
             {/* Content Body: Each category tab shows ONE paragraph of text */}
             {timeframe !== 'today' && timeframe !== 'week' && timeframe !== 'month' && timeframe !== 'year' ? (
               <div className={`text-sm leading-relaxed ${isDark ? 'text-[#E5E1D8]' : 'text-gray-800'}`}>
-                <p className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{stripMarkdownDefensively(getForecastText(activeSign))}</p>
+                <p className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{localizeDigitsInText(stripMarkdownDefensively(getForecastText(activeSign)), currentLang)}</p>
               </div>
             ) : selectedCategory === 'all' ? (
               /* Cosmic Pulse Tab */
@@ -1102,7 +1094,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                       currentDynamicData?.categoryInsights?.['cosmic_pulse']?.insight ||
                       getForecastText(activeSign)
                     ).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map((para, idx) => (
-                      <p key={idx} className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{para}</p>
+                      <p key={idx} className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{localizeDigitsInText(para, currentLang)}</p>
                     ))}
                   </div>
                   {(() => {
@@ -1118,7 +1110,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                     return (
                       <div className="pt-2">
                         <strong className="block font-bold mb-0.5">{tipLabel}</strong>
-                        <p className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{stripMarkdownDefensively(tip)}</p>
+                        <p className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{localizeDigitsInText(stripMarkdownDefensively(tip), currentLang)}</p>
                       </div>
                     );
                   })()}
@@ -1138,7 +1130,7 @@ export const GlobalZodiacView: React.FC<GlobalZodiacViewProps> = ({
                   <div className="space-y-2 animate-in fade-in duration-200 pt-1.5">
                     <div className={`text-sm leading-relaxed space-y-2.5 ${isDark ? 'text-[#E5E1D8]' : 'text-gray-800'}`}>
                       {stripMarkdownDefensively(details?.insight).split(/\n\s*\n/).map(p => p.trim()).filter(Boolean).map((para, idx) => (
-                        <p key={idx} className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{para}</p>
+                        <p key={idx} className="horoscope-dynamic-paragraph whitespace-normal leading-relaxed">{localizeDigitsInText(para, currentLang)}</p>
                       ))}
                     </div>
                   </div>

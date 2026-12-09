@@ -14,7 +14,7 @@ import { VedicRemediesSection } from './VedicRemediesSection';
 import { landingChatApi } from '../services/landingChatApi';
 import { sessionTracker } from '../services/sessionTracker';
 import { LegalInfoPage, LegalPageView } from './LegalInfoPage';
-import { setManualLanguage, SupportedLanguage } from '../i18n';
+import { setManualLanguage, SupportedLanguage, localizeDigitsInText } from '../i18n';
 
 const LANGUAGE_LIST = [
   { code: 'en', label: 'English', short: 'EN' },
@@ -1432,6 +1432,7 @@ export function LandingPage({
             >
               <div className="bg-[#C9A050] p-3 text-[#0D0D0F] flex justify-between items-center">
                 <div className="flex items-center space-x-2">
+                  <MessageSquareText className="w-4 h-4 shrink-0" />
                   <span className="font-bold text-sm">AstroJunction</span>
                 </div>
                 <div className="flex items-center space-x-1">
@@ -1497,8 +1498,8 @@ export function LandingPage({
                                     if (trimmed.startsWith('•')) {
                                       const colonIdx = trimmed.indexOf(':');
                                       if (colonIdx !== -1) {
-                                        const label = trimmed.substring(0, colonIdx + 1);
-                                        const val = trimmed.substring(colonIdx + 1);
+                                        const label = localizeDigitsInText(trimmed.substring(0, colonIdx + 1), i18n.language);
+                                        const val = localizeDigitsInText(trimmed.substring(colonIdx + 1), i18n.language);
                                         return (
                                           <div key={idx} className="flex flex-wrap items-baseline gap-1 pl-1">
                                             <span className="font-semibold text-[#C9A050] dark:text-[#E5B869]">{label}</span>
@@ -1512,14 +1513,14 @@ export function LandingPage({
                                     if (trimmed.includes('Kalyan Ho!') || trimmed.includes('Janma Kundli Overview')) {
                                       return (
                                         <div key={idx} className="font-semibold text-xs mb-1 text-[#C9A050] dark:text-[#E5B869]">
-                                          {trimmed}
+                                          {localizeDigitsInText(trimmed, i18n.language)}
                                         </div>
                                       );
                                     }
 
                                     return (
                                       <div key={idx} className="leading-relaxed">
-                                        {trimmed}
+                                        {localizeDigitsInText(trimmed, i18n.language)}
                                       </div>
                                     );
                                   })}

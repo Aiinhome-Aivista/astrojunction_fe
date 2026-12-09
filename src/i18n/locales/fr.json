@@ -2235,7 +2235,10 @@
       "sec_resolution": "Conseils Pratiques de Résolution de Conflits",
       "sec_upayas": "Remèdes Védiques & Upayas Bénéfiques",
       "sec_blessing": "Bénédiction Divine de Daivajna & Verdict Final",
-      "empty_desc": "Générez une consultation approfondie couvrant l'affinité psychologique, la vitalité biologique, la prospérité matérielle, le calendrier marital et la résolution des conflits."
+      "empty_desc": "Générez une consultation approfondie couvrant l'affinité psychologique, la vitalité biologique, la prospérité matérielle, le calendrier marital et la résolution des conflits.",
+      "generate_btn": "Générer le Conseil Complet",
+      "synthesizing_title": "Synthèse des Thèmes Védiques et Alignements Planétaires...",
+      "synthesizing_desc": "Daivajna analyse le Guna Milan, les Doshas et la synastrie pour {{p1}} & {{p2}}."
     },
     "saved_modal": {
       "title": "Compatibilités Kundli Milan Enregistrées",
@@ -2252,7 +2255,12 @@
       "feature_1": "Synthèses IA Daivajna illimitées",
       "feature_2": "Upayas complets de pacification Manglik & Nadi",
       "feature_3": "PDF haute définition de Kundli Milan sur 2 pages",
-      "cta": "Débloquer l'Analyse Complète pour 149 ₹"
+      "cta": "Débloquer l'Analyse Complète pour 149 ₹",
+      "badge": "Abonnement Kundli Milan • 149 ₹",
+      "feature_instant": "Activation Instantanée",
+      "unlocked_header": "Ce qui est débloqué avec votre abonnement de 149 ₹ :",
+      "maybe_later": "Plus tard",
+      "secure_gateway": "Activation Instantanée • Passerelle Sécurisée 256 bits"
     },
     "partner_a": "Partenaire A",
     "partner_b": "Partenaire B",

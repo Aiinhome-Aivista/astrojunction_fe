@@ -7,6 +7,7 @@ import { useZodiacData } from '../hooks/useZodiacData';
 import { api } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
 import { sessionTracker } from '../services/sessionTracker';
+import { formatNumber, localizeDigitsInText } from '../i18n';
 
 export const ELEMENT_NAMES_BY_LANG: Record<string, Record<string, string>> = {
   hi: { Fire: 'अग्नि', Earth: 'पृथ्वी', Air: 'वायु', Water: 'जल' },
@@ -343,7 +344,7 @@ export const ZodiacCompatibilityMatrix: React.FC<ZodiacCompatibilityMatrixProps>
         {/* Score circle */}
         <div className={`flex flex-col items-center justify-center p-4 sm:p-6 rounded-xl border text-center h-full ${isDark ? 'bg-[#1C1C22] border-[#2A2A2E]' : 'bg-[#FFFFFF] border-[#E5E1D8]'}`}>
           <div className="w-20 h-20 rounded-full border-4 border-[#C9A050] flex flex-col items-center justify-center shadow-lg shadow-[#C9A050]/20 mb-3">
-            <span className={`text-xl font-bold ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>{compatResult.overallScore}%</span>
+            <span className={`text-xl font-bold ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>{formatNumber(compatResult.overallScore, activeLang)}%</span>
             <span className={`text-xs uppercase tracking-wider ${isDark ? 'text-[#9E9A90]' : 'text-gray-500'}`}>{t('compat.overall_score')}</span>
           </div>
           <div className="text-xs font-bold text-[#C9A050] text-center">
@@ -358,17 +359,17 @@ export const ZodiacCompatibilityMatrix: React.FC<ZodiacCompatibilityMatrixProps>
         <div className={`flex flex-col justify-center space-y-2 sm:space-y-3 text-xs ${isDark ? 'text-[#E5E1D8]' : 'text-gray-700'}`}>
           <div className={`p-3 rounded-lg border ${isDark ? 'bg-[#1C1C22] border-[#2A2A2E]/80' : 'bg-[#FFFFFF] border-[#E5E1D8]'}`}>
             <span className="font-semibold text-[#C9A050] block mb-0.5">{t('compat.element_synergy')}:</span>
-            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{compatResult.elementSynergy}</span>
+            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{localizeDigitsInText(compatResult.elementSynergy, activeLang)}</span>
           </div>
 
           <div className={`p-3 rounded-lg border ${isDark ? 'bg-[#1C1C22] border-[#2A2A2E]/80' : 'bg-[#FFFFFF] border-[#E5E1D8]'}`}>
             <span className="font-semibold text-[#C9A050] block mb-0.5">{t('compat.romance')}:</span>
-            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{compatResult.romanceAnalysis}</span>
+            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{localizeDigitsInText(compatResult.romanceAnalysis, activeLang)}</span>
           </div>
 
           <div className={`p-3 rounded-lg border ${isDark ? 'bg-[#1C1C22] border-[#2A2A2E]/80' : 'bg-[#FFFFFF] border-[#E5E1D8]'}`}>
             <span className="font-semibold text-[#C9A050] block mb-0.5">{t('compat.remedial')}:</span>
-            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{compatResult.remedialAdvice}</span>
+            <span className={`${isDark ? 'text-[#9E9A90]' : 'text-black font-medium'} leading-relaxed`}>{localizeDigitsInText(compatResult.remedialAdvice, activeLang)}</span>
           </div>
         </div>
       </div>

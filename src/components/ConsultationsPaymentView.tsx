@@ -34,6 +34,7 @@ import {
   FileText,
 } from 'lucide-react';
 import { UserProfile, ConsultationTier } from '../types';
+import { formatDate } from '../i18n';
 import { API_ENDPOINTS } from '../config/api_config';
 import { api, getToken } from '../services/api';
 import {
@@ -375,7 +376,7 @@ export const ConsultationsPaymentView: React.FC<ConsultationsPaymentViewProps> =
             setPaymentSuccess({
               tier: selectedTier,
               txId,
-              date: new Date().toLocaleDateString(currentLang === 'hi' ? 'hi-IN' : currentLang === 'bn' ? 'bn-BD' : currentLang === 'ta' ? 'ta-IN' : currentLang === 'fr' ? 'fr-FR' : 'en-US', {
+              date: formatDate(new Date(), currentLang, {
                 month: 'short',
                 day: 'numeric',
                 year: 'numeric',
@@ -965,49 +966,57 @@ export const ConsultationsPaymentView: React.FC<ConsultationsPaymentViewProps> =
         <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
           <div className={`border rounded-2xl max-w-lg w-full p-6 shadow-2xl relative font-sans max-h-[92vh] flex flex-col ${isDark ? 'bg-[#141418] border-[#2A2A2E] text-[#E5E1D8]' : 'bg-white border-[#E5E1D8] text-[#1A1A1E]'
             }`}>
-            {/* Top Right Actions: History & Close */}
-            <div className="absolute top-4 right-4 flex items-center space-x-1.5 z-10">
-              <button
-                type="button"
-                onClick={fetchPaymentHistory}
-                className={`p-1.5 rounded-lg cursor-pointer transition flex items-center space-x-1 text-xs ${isDark
-                    ? 'text-[#9E9A90] hover:text-[#C9A050] bg-[#1A1A1E] hover:bg-[#2A2A2E]'
-                    : 'text-[#787266] hover:text-[#8C6517] bg-[#F2EFE8] hover:bg-[#EAE5DA]'
-                  }`}
-                title={t('plans.header.payment_history_btn')}
-              >
-                <History className="w-4 h-4" />
-                <span className="text-[11px] font-medium hidden sm:inline">{t('plans.buttons.history')}</span>
-              </button>
-              <button
-                onClick={() => setSelectedTier(null)}
-                className={`p-1.5 rounded-lg cursor-pointer transition ${isDark
-                    ? 'text-[#9E9A90] hover:text-white bg-[#1A1A1E] hover:bg-[#2A2A2E]'
-                    : 'text-[#787266] hover:text-black bg-[#F2EFE8] hover:bg-[#EAE5DA]'
-                  }`}
-                title={t('plans.buttons.close')}
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
+            {/* Modal Top Actions & Header */}
+            {(() => {
+              const modalActions = (
+                <div className="flex items-center space-x-1.5 shrink-0">
+                  <button
+                    type="button"
+                    onClick={fetchPaymentHistory}
+                    className={`h-8 px-2 sm:px-2.5 rounded-lg cursor-pointer transition flex items-center justify-center space-x-1 text-xs ${isDark
+                        ? 'text-[#9E9A90] hover:text-[#C9A050] bg-[#1A1A1E] hover:bg-[#2A2A2E]'
+                        : 'text-[#787266] hover:text-[#8C6517] bg-[#F2EFE8] hover:bg-[#EAE5DA]'
+                      }`}
+                    title={t('plans.header.payment_history_btn')}
+                  >
+                    <History className="w-4 h-4 shrink-0" />
+                    <span className="text-[11px] font-medium hidden sm:inline leading-none">{t('plans.buttons.history')}</span>
+                  </button>
+                  <button
+                    onClick={() => setSelectedTier(null)}
+                    className={`w-8 h-8 rounded-lg cursor-pointer transition flex items-center justify-center ${isDark
+                        ? 'text-[#9E9A90] hover:text-white bg-[#1A1A1E] hover:bg-[#2A2A2E]'
+                        : 'text-[#787266] hover:text-black bg-[#F2EFE8] hover:bg-[#EAE5DA]'
+                      }`}
+                    title={t('plans.buttons.close')}
+                  >
+                    <X className="w-4 h-4" />
+                  </button>
+                </div>
+              );
 
-            {/* Modal Header */}
-            {!paymentSuccess && (
-              <div className={`pb-4 border-b pr-10 ${isDark ? 'border-[#2A2A2E]' : 'border-[#EAE6DC]'}`}>
-                <div className="flex items-center space-x-2 mb-1">
-                  <span className={`px-2.5 py-0.5 rounded-full text-[10px] ${badgeFontClass} border ${isDark ? 'bg-[#C9A050]/15 border-[#C9A050]/30 text-[#C9A050]' : 'bg-[#C9A050]/15 border-[#C9A050]/40 text-[#8C6517]'
-                    }`}>
-                    {t(`plans.items.${getPlanCode(selectedTier.id, selectedTier.name)}.name`, { defaultValue: selectedTier.name })}
-                  </span>
+              if (paymentSuccess) {
+                return <div className="flex justify-end mb-1">{modalActions}</div>;
+              }
+
+              return (
+                <div className={`pb-4 border-b ${isDark ? 'border-[#2A2A2E]' : 'border-[#EAE6DC]'}`}>
+                  <div className="flex items-center justify-between gap-2.5 mb-1.5">
+                    <span className={`inline-flex items-center min-w-0 px-2.5 py-1 rounded-full text-[10px] leading-snug ${badgeFontClass} border ${isDark ? 'bg-[#C9A050]/15 border-[#C9A050]/30 text-[#C9A050]' : 'bg-[#C9A050]/15 border-[#C9A050]/40 text-[#8C6517]'
+                      }`}>
+                      {t(`plans.items.${getPlanCode(selectedTier.id, selectedTier.name)}.name`, { defaultValue: selectedTier.name })}
+                    </span>
+                    {modalActions}
+                  </div>
+                  <div className={`text-xl font-bold text-[#C9A050] ${priceFontClass} mt-1`}>
+                    {t('plans.modal.price_inr', { price: formatLocalizedPrice(selectedTier.priceINR, currentLang) })}
+                  </div>
+                  <p className={`text-xs mt-0.5 ${isDark ? 'text-[#9E9A90]' : 'text-[#666258]'}`}>
+                    {t('plans.modal.confirm_details')}
+                  </p>
                 </div>
-                <div className={`text-xl font-bold text-[#C9A050] ${priceFontClass} mt-1`}>
-                  {t('plans.modal.price_inr', { price: formatLocalizedPrice(selectedTier.priceINR, currentLang) })}
-                </div>
-                <p className={`text-xs mt-0.5 ${isDark ? 'text-[#9E9A90]' : 'text-[#666258]'}`}>
-                  {t('plans.modal.confirm_details')}
-                </p>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Modal Body Container */}
             <div className="overflow-y-auto pr-1 py-4 flex-1">
@@ -1071,7 +1080,7 @@ export const ConsultationsPaymentView: React.FC<ConsultationsPaymentViewProps> =
                           <div>
                             <span className={`block text-[10px] ${isDark ? 'text-[#8E8A80]' : 'text-[#787266]'}`}>{t('plans.success.birth_coordinates')}</span>
                             <span className={`truncate block ${isDark ? 'text-[#D8D4CA]' : 'text-[#36342E]'}`} title={`${userData.birthDate} ${userData.birthTime} • ${userData.birthAddress}`}>
-                              {userData.birthDate} {userData.birthTime ? `@ ${userData.birthTime}` : ''}
+                              {formatLocalizedDigits(userData.birthDate, currentLang)} {userData.birthTime ? `@ ${formatLocalizedDigits(userData.birthTime, currentLang)}` : ''}
                             </span>
                           </div>
                         </div>
@@ -1431,7 +1440,7 @@ export const ConsultationsPaymentView: React.FC<ConsultationsPaymentViewProps> =
                           {t('plans.history.date')}{' '}
                           <span className={isDark ? 'text-[#F0ECE1]' : 'text-[#1A1A1E]'}>
                             {tx.created_at
-                              ? new Date(tx.created_at).toLocaleDateString(currentLang === 'hi' ? 'hi-IN' : currentLang === 'bn' ? 'bn-BD' : currentLang === 'ta' ? 'ta-IN' : currentLang === 'fr' ? 'fr-FR' : 'en-US', {
+                              ? formatDate(tx.created_at, currentLang, {
                                 month: 'short',
                                 day: 'numeric',
                                 year: 'numeric',

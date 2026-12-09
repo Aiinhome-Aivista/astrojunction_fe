@@ -2310,7 +2310,7 @@ Your Vedic Ascendant (Lagna) is placed in **Libra (Tula)** under the sacred aste
                       <h3 className={`text-base sm:text-lg font-serif font-bold tracking-wide ${
                         isDark ? 'text-[#F0ECE1]' : 'text-gray-900'
                       }`}>
-                        {section.title}
+                        {formatLocalizedDigits(section.title, currentLang)}
                       </h3>
                     </div>
 
@@ -2339,13 +2339,13 @@ Your Vedic Ascendant (Lagna) is placed in **Libra (Tula)** under the sacred aste
                               <h4 className={`text-sm sm:text-base font-semibold leading-snug ${
                                 isDark ? 'text-[#E5C170]' : 'text-[#8C6218]'
                               }`}>
-                                {card.title}
+                                {formatLocalizedDigits(card.title, currentLang)}
                               </h4>
                               {card.tags && card.tags.length > 0 && (
                                 <div className="flex flex-wrap gap-1">
                                   {card.tags.map((tag, tIdx) => (
                                     <span key={tIdx} className="text-[9px] px-1.5 py-0.5 rounded bg-[#C9A050]/15 text-[#C9A050] border border-[#C9A050]/30 font-medium">
-                                      {tag}
+                                      {formatLocalizedDigits(tag, currentLang)}
                                     </span>
                                   ))}
                                 </div>
@@ -2357,10 +2357,10 @@ Your Vedic Ascendant (Lagna) is placed in **Libra (Tula)** under the sacred aste
                                 {parseInlineBold(card.summary).map((part, pIdx) =>
                                   part.isBold ? (
                                     <strong key={pIdx} className={`font-semibold tracking-wide ${isDark ? 'text-[#E5B558]' : 'text-[#96721E]'}`}>
-                                      {part.text}
+                                      {formatLocalizedDigits(part.text, currentLang)}
                                     </strong>
                                   ) : (
-                                    <span key={pIdx}>{part.text}</span>
+                                    <span key={pIdx}>{formatLocalizedDigits(part.text, currentLang)}</span>
                                   )
                                 )}
                               </p>
@@ -2373,10 +2373,10 @@ Your Vedic Ascendant (Lagna) is placed in **Libra (Tula)** under the sacred aste
                                     {parseInlineBold(bullet).map((part, pIdx) =>
                                       part.isBold ? (
                                         <strong key={pIdx} className={`font-semibold ${isDark ? 'text-[#E5B558]' : 'text-[#96721E]'}`}>
-                                          {part.text}
+                                          {formatLocalizedDigits(part.text, currentLang)}
                                         </strong>
                                       ) : (
-                                        <span key={pIdx}>{part.text}</span>
+                                        <span key={pIdx}>{formatLocalizedDigits(part.text, currentLang)}</span>
                                       )
                                     )}
                                   </li>

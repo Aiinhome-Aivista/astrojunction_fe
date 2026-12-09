@@ -1,6 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Trans, useTranslation } from 'react-i18next';
-import { formatDate, formatNumber, formatPanchangTime, tVedic } from '../i18n';
+import { formatDate, formatNumber, formatPanchangTime, localizeDigitsInText, tVedic } from '../i18n';
 import {
   Sun,
   Moon,
@@ -611,7 +611,7 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
               </span>
               {' '}
               <span>
-                {aiInsights?.summary || getIntroText(panchang.auspiciousScore)}
+                {localizeDigitsInText(aiInsights?.summary || getIntroText(panchang.auspiciousScore), i18n.language)}
               </span>
             </p>
           </div>
@@ -668,8 +668,8 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
           <div className={`p-3.5 rounded-lg border ${theme === 'dark' ? 'bg-[#1A1A1E]/80 border-[#2A2A2E]' : 'bg-[#F9F7F1]/80 border-[#E5E1D8]'}`}>
             <div className="text-[9px] text-[#9E9A90] uppercase font-bold tracking-wider">{t('dailyInsights.metrics.luckyColor', 'Lucky Color & Tone')}</div>
             <div className="text-xl font-bold text-[#C9A050] mt-0.5">{formatColor(panchang.luckyData?.luckyColor || numerology.luckyColors[0] || 'Golden Saffron')}</div>
-            <div className="text-[11px] text-[#9E9A90] line-clamp-1" title={aiInsights?.lucky_color_desc || getLuckyColorDesc(panchang.luckyData?.luckyColor || numerology.luckyColors[0])}>
-              {aiInsights?.lucky_color_desc || getLuckyColorDesc(panchang.luckyData?.luckyColor || numerology.luckyColors[0])}
+            <div className="text-[11px] text-[#9E9A90] line-clamp-1" title={localizeDigitsInText(aiInsights?.lucky_color_desc || getLuckyColorDesc(panchang.luckyData?.luckyColor || numerology.luckyColors[0]), i18n.language)}>
+              {localizeDigitsInText(aiInsights?.lucky_color_desc || getLuckyColorDesc(panchang.luckyData?.luckyColor || numerology.luckyColors[0]), i18n.language)}
             </div>
           </div>
 
@@ -763,7 +763,7 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
             ) : aiInsights ? (
               <div className="space-y-4">
                 <div className={`prose prose-invert max-w-none text-xs sm:text-sm leading-relaxed space-y-3 whitespace-pre-line p-5 rounded-xl border font-sans astro-prose-justified ${theme === 'dark' ? 'border-[#2A2A2E] text-[#E5E1D8] bg-[#08080A]' : 'border-[#E5E1D8] text-[#2A2A2E] bg-[#F0ECE1]'}`}>
-                  {aiInsights.summary}
+                  {localizeDigitsInText(aiInsights.summary, i18n.language)}
                   {aiInsights.showingEnglishNote && (
                     <div className="text-[11px] text-[#C9A050] italic mt-2">
                       *{t('dailyInsights.interpretation.showingEnglishNote', 'Showing English version')}
@@ -775,19 +775,19 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
                     <span className="text-[9px] uppercase font-sans font-bold tracking-wider text-[#C9A050]">
                       {t('dailyInsights.interpretation.careerCommerce', 'Career & Commerce')}
                     </span>
-                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{aiInsights.career}</p>
+                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{localizeDigitsInText(aiInsights.career, i18n.language)}</p>
                   </div>
                   <div className={`p-3.5 /60 rounded-lg border ${theme === 'dark' ? 'bg-[#1A1A1E] border-[#2A2A2E]' : 'bg-[#F9F7F1] border-[#E5E1D8]'}`}>
                     <span className="text-[9px] uppercase font-sans font-bold tracking-wider text-[#C9A050]">
                       {t('dailyInsights.interpretation.loveHarmony', 'Love & Harmony')}
                     </span>
-                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{aiInsights.love}</p>
+                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{localizeDigitsInText(aiInsights.love, i18n.language)}</p>
                   </div>
                   <div className={`p-3.5 /60 rounded-lg border ${theme === 'dark' ? 'bg-[#1A1A1E] border-[#2A2A2E]' : 'bg-[#F9F7F1] border-[#E5E1D8]'}`}>
                     <span className="text-[9px] uppercase font-sans font-bold tracking-wider text-[#C9A050]">
                       {t('dailyInsights.interpretation.healthPrana', 'Health & Prana')}
                     </span>
-                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{aiInsights.health}</p>
+                    <p className="text-xs font-sans text-[#9E9A90] mt-1">{localizeDigitsInText(aiInsights.health, i18n.language)}</p>
                   </div>
                 </div>
               </div>
@@ -864,10 +864,10 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
                   {t('dailyInsights.sadhana.morning', 'Morning Sadhana')}
                 </span>
                 <h4 className={`text-sm font-serif font-bold mt-1 ${theme === 'dark' ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>
-                  {getDailyRituals().morningTitle}
+                  {localizeDigitsInText(getDailyRituals().morningTitle, i18n.language)}
                 </h4>
                 <p className="text-xs font-sans text-[#9E9A90] mt-1 leading-relaxed">
-                  {getDailyRituals().morningDesc}
+                  {localizeDigitsInText(getDailyRituals().morningDesc, i18n.language)}
                 </p>
               </div>
 
@@ -876,10 +876,10 @@ export const DailyHoroscopeView: React.FC<DailyHoroscopeViewProps> = ({
                   {t('dailyInsights.sadhana.evening', 'Evening Sadhana')}
                 </span>
                 <h4 className={`text-sm font-serif font-bold mt-1 ${theme === 'dark' ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>
-                  {getDailyRituals().eveningTitle}
+                  {localizeDigitsInText(getDailyRituals().eveningTitle, i18n.language)}
                 </h4>
                 <p className="text-xs font-sans text-[#9E9A90] mt-1 leading-relaxed">
-                  {getDailyRituals().eveningDesc}
+                  {localizeDigitsInText(getDailyRituals().eveningDesc, i18n.language)}
                 </p>
               </div>
             </div>

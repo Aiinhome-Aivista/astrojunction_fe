@@ -868,7 +868,7 @@ export const LifeRoadmapView: React.FC<LifeRoadmapViewProps> = ({
                           {t('roadmap.card_sections.dasha_guidance', 'Dasha & Life Strategy Guidance')}
                         </span>
                         <p className={`leading-relaxed text-xs astro-prose-justified ${theme === 'dark' ? 'text-[#E5E1D8]' : 'text-gray-800'}`}>
-                          {getLocalizedMilestoneGuidance(item, currentLang)}
+                          {formatLocalizedDigits(getLocalizedMilestoneGuidance(item, currentLang), currentLang)}
                         </p>
                       </div>
 
@@ -890,7 +890,7 @@ export const LifeRoadmapView: React.FC<LifeRoadmapViewProps> = ({
                                 {t('roadmap.card_sections.astrological_transits', 'Astrological Window & Transits')}
                               </span>
                               <p className={`text-xs leading-relaxed font-medium pt-0.5 astro-prose-justified ${theme === 'dark' ? 'text-[#F0ECE1]' : 'text-gray-900'}`}>
-                                {getLocalizedMilestoneTransits(item, currentLang)}
+                                {formatLocalizedDigits(getLocalizedMilestoneTransits(item, currentLang), currentLang)}
                               </p>
                             </div>
                           </div>
@@ -914,7 +914,7 @@ export const LifeRoadmapView: React.FC<LifeRoadmapViewProps> = ({
                               {t('roadmap.card_sections.recommended_upaya', 'Recommended Upaya / Sadhana')}
                             </span>
                             <p className={`text-xs leading-relaxed astro-prose-justified ${theme === 'dark' ? 'text-[#E5E1D8]' : 'text-gray-800'}`}>
-                              {getLocalizedMilestoneRemedy(item, currentLang)}
+                              {formatLocalizedDigits(getLocalizedMilestoneRemedy(item, currentLang), currentLang)}
                             </p>
                           </div>
                         </div>

@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Clock, ChevronDown, Check, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { localizeDigitsInText, toAsciiDigits } from '../i18n';
 
 interface VedicTimePickerProps {
   value: string; // Stored format: 'HH:mm' (24-hour) or ''
@@ -30,7 +32,7 @@ const parseTimeTo12Hr = (timeStr: string): { hour12: number; minute: number; amp
     return { hour12: 12, minute: 0, ampm: 'AM', valid: false };
   }
 
-  const str = timeStr.trim().toLowerCase();
+  const str = toAsciiDigits(timeStr.trim()).toLowerCase();
 
   // 1. Check for explicit am/pm in string (e.g. "2:30 pm", "10:15am")
   const match12 = str.match(/^([01]?[0-9]):([0-5][0-9])\s*(am|pm)?$/);
@@ -88,6 +90,8 @@ export const VedicTimePicker: React.FC<VedicTimePickerProps> = ({
   className = '',
   id,
 }) => {
+  const { i18n } = useTranslation();
+  const lang = i18n?.language || 'en';
   const containerRef = useRef<HTMLDivElement>(null);
   const [isOpen, setIsOpen] = useState(false);
 
@@ -307,7 +311,7 @@ export const VedicTimePicker: React.FC<VedicTimePickerProps> = ({
             <div className="flex items-center justify-between mb-3 pb-2.5 border-b border-[#C9A050]/20">
               <div className="flex items-baseline space-x-1">
                 <span className="text-xl font-bold font-mono tracking-wider text-[#C9A050]">
-                  {String(selectedHour).padStart(2, '0')}:{String(selectedMinute).padStart(2, '0')}
+                  {localizeDigitsInText(`${String(selectedHour).padStart(2, '0')}:${String(selectedMinute).padStart(2, '0')}`, lang)}
                 </span>
                 <span className="text-xs font-bold font-serif opacity-80">
                   {ampm}
@@ -352,7 +356,7 @@ export const VedicTimePicker: React.FC<VedicTimePickerProps> = ({
                           : 'bg-[#F9F7F1] border border-[#E5E1D8] text-[#0D0D0F] hover:border-[#C9A050] hover:bg-[#F0ECE1]'
                       }`}
                     >
-                      {String(h).padStart(2, '0')}
+                      {localizeDigitsInText(String(h).padStart(2, '0'), lang)}
                     </button>
                   );
                 })}
@@ -380,7 +384,7 @@ export const VedicTimePicker: React.FC<VedicTimePickerProps> = ({
                     -
                   </button>
                   <span className="font-mono text-xs font-bold text-[#C9A050] min-w-[28px] text-center">
-                    :{String(selectedMinute).padStart(2, '0')}
+                    :{localizeDigitsInText(String(selectedMinute).padStart(2, '0'), lang)}
                   </span>
                   <button
                     type="button"
@@ -428,7 +432,7 @@ export const VedicTimePicker: React.FC<VedicTimePickerProps> = ({
                           : 'bg-[#F9F7F1] border border-[#E5E1D8] text-[#0D0D0F] hover:border-[#C9A050] hover:bg-[#F0ECE1]'
                       }`}
                     >
-                      :{String(m).padStart(2, '0')}
+                      :{localizeDigitsInText(String(m).padStart(2, '0'), lang)}
                     </button>
                   );
                 })}

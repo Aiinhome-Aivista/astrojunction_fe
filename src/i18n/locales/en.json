@@ -1672,7 +1672,10 @@
       "sec_resolution": "Actionable Conflict Resolution Counsel",
       "sec_upayas": "Auspicious Vedic Remedies & Upayas",
       "sec_blessing": "Divine Daivajna Blessing & Final Verdict",
-      "empty_desc": "Generate an exhaustive consultation covering psychological affinity, biological vitality, wealth generation, marital timing, and conflict resolution."
+      "empty_desc": "Generate an exhaustive consultation covering psychological affinity, biological vitality, wealth generation, marital timing, and conflict resolution.",
+      "generate_btn": "Generate Full Counsel",
+      "synthesizing_title": "Synthesizing Vedic Charts & Planetary Alignments...",
+      "synthesizing_desc": "Daivajna is analyzing Guna Milan, Doshas, and synastry dynamics for {{p1}} & {{p2}}."
     },
     "saved_modal": {
       "title": "Saved Kundli Milan Matches",
@@ -1689,7 +1692,12 @@
       "feature_1": "Unlimited Daivajna AI Deep Syntheses",
       "feature_2": "Complete Manglik & Nadi Pacification Upayas",
       "feature_3": "High-Definition 2-Page Matchmaking PDF",
-      "cta": "Unlock Full Counsel for ₹149"
+      "cta": "Unlock Full Counsel for ₹149",
+      "badge": "Matchmaking Subscription Feature • ₹149",
+      "feature_instant": "Instant Activation",
+      "unlocked_header": "What is unlocked with your ₹149 Subscription:",
+      "maybe_later": "Maybe Later",
+      "secure_gateway": "Instant Activation • 256-bit Secure Gateway"
     },
     "partner_a": "Partner A",
     "partner_b": "Partner B",

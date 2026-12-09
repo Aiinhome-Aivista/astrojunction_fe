@@ -28,19 +28,9 @@ import { API_ENDPOINTS } from '../config/api_config';
 import { API_BASE_URL } from '../services/api';
 import * as counsellingApi from '../services/counsellingApi';
 import { generateAIResponse, clearChatHistory } from '../services/aiChatService';
+import { formatTime, localizeDigitsInText } from '../i18n';
 
-const formatDigits = (val: string | number, lang: string): string => {
-  const str = String(val);
-  if (lang === 'bn') {
-    const bnDigits = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-    return str.replace(/[0-9]/g, (d) => bnDigits[Number(d)]);
-  }
-  if (lang === 'hi') {
-    const hiDigits = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-    return str.replace(/[0-9]/g, (d) => hiDigits[Number(d)]);
-  }
-  return str;
-};
+const formatDigits = (val: string | number, lang: string): string => localizeDigitsInText(val, lang);
 
 interface AICounsellorChatProps {
   profile: UserProfile;
@@ -110,7 +100,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
           id: m.id,
           role: m.role,
           content: m.content,
-          timestamp: new Date(m.createdAt).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+          timestamp: formatTime(m.createdAt, currentLang),
         })),
       );
     } catch (err) {
@@ -173,7 +163,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
       id: `msg-${Date.now()}`,
       role: 'user',
       content: text.trim(),
-      timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+      timestamp: formatTime(new Date(), currentLang),
     };
 
     setMessages((prev) => [...prev, userMessage]);
@@ -213,7 +203,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
         id: `msg-ai-${Date.now()}`,
         role: 'assistant',
         content: replyContent,
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: formatTime(new Date(), currentLang),
         suggestedQuestions: followUps.slice(0, 3),
       };
 
@@ -229,7 +219,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
         content: isGuardrail
           ? t('chat.guardrail_warning')
           : (err?.message || t('chat.calculation_variance')),
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
+        timestamp: formatTime(new Date(), currentLang),
       };
       setMessages((prev) => [...prev, errorMessage]);
     } finally {
@@ -506,7 +496,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
                           li: ({ children }) => <li className="leading-relaxed">{children}</li>,
                         }}
                       >
-                        {msg.content}
+                        {localizeDigitsInText(msg.content, currentLang)}
                       </ReactMarkdown>
                     </div>
                   )}
@@ -528,7 +518,7 @@ export const AICounsellorChat: React.FC<AICounsellorChatProps> = ({
                           >
                             <div className="flex items-center space-x-2 overflow-hidden">
                               <span className="w-1.5 h-1.5 rounded-full bg-[#C9A050] shrink-0 group-hover:scale-125 transition" />
-                              <span className="truncate">{sq}</span>
+                              <span className="truncate">{localizeDigitsInText(sq, currentLang)}</span>
                             </div>
                             <ChevronRight className="w-3.5 h-3.5 text-[#9E9A90] group-hover:text-[#C9A050] shrink-0 transition" />
                           </button>

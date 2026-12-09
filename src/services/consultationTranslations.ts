@@ -8,11 +8,12 @@ export type SupportedLanguage = 'en' | 'hi' | 'bn' | 'ta' | 'fr';
  * Format price in INR with language-specific digits:
  * hi = Devanagari (₹९९)
  * bn = Bengali (₹৯৯)
- * ta, fr, en = Latin (₹99)
+ * ta = Tamil (₹௯௯)
+ * fr, en = Latin (₹99)
  */
 export function formatLocalizedPrice(amount: number, lang: string = 'en'): string {
-  if (amount === 0) return '0';
   const l = (lang || 'en').split('-')[0].toLowerCase();
+  if (amount === 0) return formatLocalizedDigits(0, l);
   return formatLocalizedDigits(amount, l);
 }
 

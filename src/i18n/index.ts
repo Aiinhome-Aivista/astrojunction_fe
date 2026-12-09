@@ -276,8 +276,69 @@ if (typeof document !== 'undefined') {
   document.documentElement.classList.add('notranslate');
 }
 
+const DIGIT_ZERO_OFFSET: Record<string, number> = {
+  deva: 0x0966,
+  beng: 0x09e6,
+  tamldec: 0x0be6,
+};
+
+const SKIP_DIGIT_LOCALIZATION_KEYS = new Set([
+  'consultation.booking.phone_placeholder',
+]);
+
+export function getNumberingSystem(lang?: string): string {
+  const l = (lang || getCurrentLang()).split('-')[0].toLowerCase();
+  if (l === 'hi') return 'deva';
+  if (l === 'bn') return 'beng';
+  if (l === 'ta') return 'tamldec';
+  return 'latn';
+}
+
+export function localizeDigitsInText(str: string | number, lang?: string): string {
+  if (str === null || str === undefined || str === '') return '';
+  const numSys = getNumberingSystem(lang);
+  const text = String(str);
+  const base = DIGIT_ZERO_OFFSET[numSys];
+  if (!base) return text;
+  // Preserve URLs, emails, and CSS hex colors; map visible ASCII digits (0-9) preserving leading zeros
+  return text.replace(
+    /(https?:\/\/[^\s"'<>]+|[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}|#[0-9a-fA-F]{3,8}\b)|(\d)/g,
+    (match, preserved, digit) => {
+      if (preserved) return preserved;
+      return String.fromCharCode(base + parseInt(digit, 10));
+    }
+  );
+}
+
+export function localizeDigitsInHtml(html: string, lang?: string): string {
+  if (!html) return '';
+  const numSys = getNumberingSystem(lang);
+  if (!DIGIT_ZERO_OFFSET[numSys]) return html;
+  const parts = html.split(/(<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<[^>]+>|&#x?[0-9a-fA-F]+;)/gi);
+  return parts
+    .map((part) => {
+      if (!part) return '';
+      if (part.startsWith('<') || part.startsWith('&#')) return part;
+      return localizeDigitsInText(part, lang);
+    })
+    .join('');
+}
+
+const localizeDigitsPostProcessor = {
+  type: 'postProcessor' as const,
+  name: 'localizeDigits',
+  process(value: unknown, key: string | string[], options: Record<string, any>) {
+    if (typeof value !== 'string' || !value) return value;
+    const keyStr = Array.isArray(key) ? key[0] : key;
+    if (keyStr && SKIP_DIGIT_LOCALIZATION_KEYS.has(keyStr)) return value;
+    const lng = (options?.lng as string | undefined) || i18n?.language;
+    return localizeDigitsInText(value, lng);
+  },
+};
+
 i18n
   .use(initReactI18next)
+  .use(localizeDigitsPostProcessor)
   .init({
     resources: {
       en: { translation: en },
@@ -289,6 +350,7 @@ i18n
     lng: initialLanguage,
     fallbackLng: 'en',
     supportedLngs: SUPPORTED_LANGUAGES as unknown as string[],
+    postProcess: ['localizeDigits'],
     interpolation: {
       escapeValue: false,
     },
@@ -306,7 +368,7 @@ i18n.on('languageChanged', (lng: string) => {
 });
 
 /**
- * Internationalization Helpers with strict Latin digits (numberingSystem: "latn")
+ * Internationalization Helpers with language-specific numbering systems
  */
 
 export function getCurrentLang(): SupportedLanguage {
@@ -314,13 +376,6 @@ export function getCurrentLang(): SupportedLanguage {
   return (SUPPORTED_LANGUAGES as readonly string[]).includes(current)
     ? (current as SupportedLanguage)
     : 'en';
-}
-
-export function getNumberingSystem(lang?: string): string {
-  const l = (lang || getCurrentLang()).split('-')[0].toLowerCase();
-  if (l === 'hi') return 'deva';
-  if (l === 'bn') return 'beng';
-  return 'latn';
 }
 
 export function formatDate(
@@ -417,14 +472,15 @@ export function formatCurrency(
 ): string {
   try {
     const locale = (lang || getCurrentLang());
+    const numSys = getNumberingSystem(locale);
     return new Intl.NumberFormat(locale, {
       style: 'currency',
       currency,
-      numberingSystem: 'latn',
+      numberingSystem: numSys,
       maximumFractionDigits: 0,
     }).format(amount);
   } catch {
-    return `${currency} ${amount}`;
+    return `${currency} ${localizeDigitsInText(amount, lang)}`;
   }
 }
 

@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { AncientTraditionLogo } from './AncientTraditionLogo';
 import { getTranslation } from '../services/translations';
+import { formatNumber } from '../i18n';
 import { HoroscopeTradition } from '../types';
 import {
   Compass,
@@ -34,7 +35,7 @@ export const Footer: React.FC<FooterProps> = ({
   language = 'en',
   activePage,
 }) => {
-  const { t: i18nT } = useTranslation();
+  const { t: i18nT, i18n } = useTranslation();
   const t = (key: string): string => {
     try {
       const res = i18nT(key);
@@ -143,7 +144,7 @@ export const Footer: React.FC<FooterProps> = ({
             <div className="flex items-center justify-center space-x-1.5 sm:space-x-2 max-w-full overflow-hidden px-2">
               <AncientTraditionLogo size="sm" isLight={isLight} />
               <p className="whitespace-nowrap text-[10px] sm:text-xs tracking-tight sm:tracking-normal font-medium">
-                Copyright © {new Date().getFullYear()}{' '}
+                Copyright © {formatNumber(new Date().getFullYear(), i18n?.language || language)}{' '}
                 <span className={`font-semibold ${isLight ? 'text-[#1A1816]' : 'text-white'}`}>AstroJunction</span> | {t('footer.all_rights_reserved')}
               </p>
             </div>

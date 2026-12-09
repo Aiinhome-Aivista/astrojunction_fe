@@ -1,6 +1,8 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { useTranslation } from 'react-i18next';
 import { Calendar as CalendarIcon, ChevronLeft, ChevronRight, ChevronDown, Check, X, Sparkles } from 'lucide-react';
 import { motion, AnimatePresence } from 'motion/react';
+import { formatNumber, localizeDigitsInText, toAsciiDigits } from '../i18n';
 
 interface VedicDatePickerProps {
   value: string; // ISO format 'YYYY-MM-DD' or empty string
@@ -29,7 +31,7 @@ const DAYS_OF_WEEK = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'];
 // Flexible date parser for manual input
 const parseFlexibleDate = (input: string): { year: number; month: number; day: number } | null => {
   if (!input) return null;
-  const str = input.trim();
+  const str = toAsciiDigits(input.trim());
 
   // 1. ISO: YYYY-MM-DD or YYYY/MM/DD
   const isoMatch = str.match(/^(\d{4})[-/.](\d{1,2})[-/.](\d{1,2})$/);
@@ -79,6 +81,8 @@ export const VedicDatePicker: React.FC<VedicDatePickerProps> = ({
   className = '',
   id,
 }) => {
+  const { i18n } = useTranslation();
+  const lang = i18n?.language || 'en';
   const containerRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [isOpen, setIsOpen] = useState(false);
@@ -351,7 +355,7 @@ export const VedicDatePicker: React.FC<VedicDatePickerProps> = ({
                           : 'bg-[#F9F7F1] hover:bg-[#F0ECE1] text-[#0D0D0F] border border-[#E5E1D8]'
                       }`}
                     >
-                      <span>{viewYear}</span>
+                      <span>{localizeDigitsInText(viewYear, lang)}</span>
                       <ChevronDown className="w-3 h-3 text-[#C9A050]" />
                     </button>
                   </>
@@ -359,13 +363,13 @@ export const VedicDatePicker: React.FC<VedicDatePickerProps> = ({
 
                 {viewMode === 'months' && (
                   <span className="text-xs font-bold text-[#C9A050] uppercase tracking-wider px-2">
-                    Select Month ({viewYear})
+                    Select Month ({localizeDigitsInText(viewYear, lang)})
                   </span>
                 )}
 
                 {viewMode === 'years' && (
                   <span className="text-xs font-bold text-[#C9A050] uppercase tracking-wider px-2">
-                    {decadeStart} – {decadeStart + 11}
+                    {localizeDigitsInText(decadeStart, lang)} – {localizeDigitsInText(decadeStart + 11, lang)}
                   </span>
                 )}
               </div>
@@ -465,7 +469,7 @@ export const VedicDatePicker: React.FC<VedicDatePickerProps> = ({
                           : 'text-[#0D0D0F] hover:bg-[#F0ECE1] hover:text-[#0D0D0F]'
                       }`}
                       >
-                        {dayNum}
+                        {formatNumber(dayNum, lang)}
                       </button>
                     );
                   })}
@@ -523,7 +527,7 @@ export const VedicDatePicker: React.FC<VedicDatePickerProps> = ({
                           : 'bg-[#F9F7F1] border border-[#E5E1D8] text-[#0D0D0F] hover:border-[#C9A050] hover:bg-[#F0ECE1]'
                       }`}
                       >
-                        {yearNum}
+                        {localizeDigitsInText(yearNum, lang)}
                       </button>
                     );
                   })}

@@ -2,12 +2,12 @@
  * Vedic Birth Chart & Multi-Tradition Synthesis Translation & Formatting Helpers
  * Strictly follows Antigravity i18n rules:
  * - NO slice() on native or translated strings
- * - Exact explicit numbering systems: hi (deva), bn (beng), ta/fr/en (latn)
+ * - Exact explicit numbering systems: hi (deva), bn (beng), ta (tamldec), fr/en (latn)
  * - Whole keys for ordinals (1st-12th house, 1st-12th lord, 3rd-10th drishti)
  * - Tolerant backend English to canonical ID mappings
  */
 
-import { tVedic } from '../i18n';
+import { localizeDigitsInText, tVedic } from '../i18n';
 
 export type SupportedLanguage = 'en' | 'hi' | 'bn' | 'ta' | 'fr';
 
@@ -15,23 +15,22 @@ export type SupportedLanguage = 'en' | 'hi' | 'bn' | 'ta' | 'fr';
  * Format numbers according to language-specific numeral systems:
  * - Hindi: Devanagari numerals (०, १, २, ...)
  * - Bengali: Bengali numerals (০, ১, ২, ...)
- * - Tamil, French, English: Latin numerals (0, 1, 2, ...)
+ * - Tamil: Tamil numerals (௦, ௧, ௨, ...)
+ * - French, English: Latin numerals (0, 1, 2, ...)
  */
 export function formatLocalizedDigits(num: number | string, lang?: string): string {
   if (num === null || num === undefined || num === '') return '';
   const l = (lang || 'en').split('-')[0].toLowerCase();
-  
-  if (typeof num === 'string' && isNaN(Number(num))) {
-    // If it's a string with digits and text (e.g. "24.91°" or "120 Years")
-    return num.replace(/\d+/g, (digitMatch) => {
-      const n = parseInt(digitMatch, 10);
-      return formatSingleNumber(n, l);
-    });
+
+  if (typeof num === 'string') {
+    if (l === 'fr' && !isNaN(Number(num)) && num.trim() !== '' && !/^0\d+/.test(num.trim())) {
+      return formatSingleNumber(parseFloat(num), l);
+    }
+    return localizeDigitsInText(num, l);
   }
 
-  const n = typeof num === 'number' ? num : parseFloat(num);
-  if (isNaN(n)) return String(num);
-  return formatSingleNumber(n, l);
+  if (isNaN(num)) return String(num);
+  return formatSingleNumber(num, l);
 }
 
 function formatSingleNumber(n: number, lang: string): string {
@@ -43,7 +42,7 @@ function formatSingleNumber(n: number, lang: string): string {
       return new Intl.NumberFormat('bn-BD-u-nu-beng', { useGrouping: false }).format(n);
     }
     if (lang === 'ta') {
-      return new Intl.NumberFormat('ta-IN-u-nu-latn', { useGrouping: false }).format(n);
+      return new Intl.NumberFormat('ta-IN-u-nu-tamldec', { useGrouping: false }).format(n);
     }
     if (lang === 'fr') {
       return new Intl.NumberFormat('fr-FR', { useGrouping: false }).format(n);

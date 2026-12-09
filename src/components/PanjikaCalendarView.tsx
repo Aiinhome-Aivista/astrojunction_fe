@@ -19,6 +19,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { api } from '../services/api';
 import { API_ENDPOINTS } from '../config/api_config';
 import { sessionTracker } from '../services/sessionTracker';
+import { formatDate, formatNumber, localizeDigitsInText } from '../i18n';
 
 // ---------------- Data Dictionaries & Translations ----------------
 
@@ -494,14 +495,12 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
     let s = String(str);
     if (lang === 'bn') {
       s = s.replace(/AM/g, 'পূর্বাহ্ণ').replace(/PM/g, 'অপরাহ্ণ');
-      const bn = ['০', '১', '২', '৩', '৪', '৫', '৬', '৭', '৮', '৯'];
-      s = s.replace(/\d/g, d => bn[Number(d)]);
+      return localizeDigitsInText(s, 'bn');
     } else if (lang === 'hi') {
       s = s.replace(/AM/g, 'पूर्वाह्न').replace(/PM/g, 'अपराह्न');
-      const hi = ['०', '१', '२', '३', '४', '५', '६', '७', '८', '९'];
-      s = s.replace(/\d/g, d => hi[Number(d)]);
+      return localizeDigitsInText(s, 'hi');
     }
-    return s;
+    return localizeDigitsInText(s, i18n?.language);
   };
 
   // Unified format helper to completely localize ANY date string
@@ -686,7 +685,7 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                   >
                     {Array.from({ length: 151 }, (_, i) => 1950 + i).map((y) => (
                       <option key={y} value={y} className={isDark ? 'bg-[#141418] text-[#FFFFFF]' : 'bg-white text-gray-950 font-bold'}>
-                        {y}
+                        {localizeDigitsInText(y, calendarLang === 'all' ? i18n?.language : calendarLang)}
                       </option>
                     ))}
                   </select>
@@ -875,7 +874,7 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                           ? `${benDayNum} ${benMonthShortBn}`
                           : calendarLang === 'hi'
                             ? `${hinDayNum} ${benMonthShortHi}`
-                            : `${rawBenDay} ${rawBenMonth.length > 5 ? rawBenMonth.slice(0, 4) : rawBenMonth}`}
+                            : `${localizeDigitsInText(rawBenDay, i18n?.language)} ${rawBenMonth.length > 5 ? rawBenMonth.slice(0, 4) : rawBenMonth}`}
                       </span>
 
                       {/* BIG, BOLD English Date Number Centered */}
@@ -892,7 +891,7 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                             : undefined
                         }
                       >
-                        {engDayNum}
+                        {localizeDigitsInText(engDayNum, calendarLang === 'all' ? i18n?.language : calendarLang)}
                       </span>
 
                       {/* Bottom Tithi / Event Text (No Icon, No Image, No Inner Box, Bold on Purnima/Amavasya) */}
@@ -1234,10 +1233,10 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                           <span className="text-[10px] text-[#9A5B00] dark:text-[#FCD34D] font-mono font-black">English</span>
                         </div>
                         <div className="text-sm font-serif font-bold" style={{ color: 'var(--text-primary)' }}>
-                          {conversionResult.english}
+                          {localizeDigitsInText(conversionResult.english, calendarLang === 'all' ? i18n?.language : calendarLang)}
                         </div>
                         <div className="text-[11px] font-medium mt-1" style={{ color: 'var(--text-secondary)' }}>
-                          {new Date(conversionResult.english_date || engDate).toLocaleDateString('en-US', { weekday: 'long' })}
+                          {formatDate(conversionResult.english_date || engDate, calendarLang === 'all' ? i18n?.language : calendarLang, { weekday: 'long', month: undefined, day: undefined, year: undefined })}
                         </div>
                       </div>
 
@@ -1312,15 +1311,16 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                     <span>{calendarLang === 'bn' ? 'পঞ্জিকা ও পঞ্চাঙ্গ' : (calendarLang === 'hi' ? 'पंचांग और पंजिका' : 'Panchang & Panjika')}</span>
                   </div>
                   <h3 className="text-sm sm:text-base font-serif font-bold mt-0.5 leading-tight">
-                    {localizeString(new Date(selectedDay.english_date).toLocaleDateString(
-                      calendarLang === 'bn' ? 'bn-IN' : (calendarLang === 'hi' ? 'hi-IN' : 'en-US'),
+                    {formatDate(
+                      selectedDay.english_date,
+                      calendarLang === 'all' ? i18n?.language : calendarLang,
                       {
                         weekday: 'long',
                         year: 'numeric',
                         month: 'long',
                         day: 'numeric',
                       }
-                    ), calendarLang)}
+                    )}
                   </h3>
                 </div>
 
@@ -1348,19 +1348,21 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                       className="font-serif font-bold text-xs sm:text-sm leading-tight mt-0.5 text-[#111111] dark:text-[#F5F2EB]"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {localizeString(new Date(selectedDay.english_date).toLocaleDateString(
-                        calendarLang === 'bn' ? 'bn-IN' : (calendarLang === 'hi' ? 'hi-IN' : 'en-GB'),
+                      {formatDate(
+                        selectedDay.english_date,
+                        calendarLang === 'all' ? i18n?.language : calendarLang,
                         { day: 'numeric', month: 'short', year: 'numeric' }
-                      ), calendarLang)}
+                      )}
                     </div>
                     <div
                       className="text-[9.5px] font-medium leading-none mt-0.5 text-[#333333] dark:text-[#D8D2C5]"
                       style={{ color: 'var(--text-secondary)' }}
                     >
-                      {localizeString(new Date(selectedDay.english_date).toLocaleDateString(
-                        calendarLang === 'bn' ? 'bn-IN' : (calendarLang === 'hi' ? 'hi-IN' : 'en-US'),
-                        { weekday: 'long' }
-                      ), calendarLang)}
+                      {formatDate(
+                        selectedDay.english_date,
+                        calendarLang === 'all' ? i18n?.language : calendarLang,
+                        { weekday: 'long', month: undefined, day: undefined, year: undefined }
+                      )}
                     </div>
                   </div>
 
@@ -1374,8 +1376,8 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                       className="font-serif font-bold text-xs sm:text-sm leading-tight mt-0.5 text-[#111111] dark:text-[#F5F2EB]"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {calendarLang === 'en'
-                        ? formatBengaliDisplayEn(selectedDay.bengali_date)
+                      {calendarLang === 'en' || calendarLang === 'all'
+                        ? localizeDigitsInText(formatBengaliDisplayEn(selectedDay.bengali_date), i18n?.language)
                         : formatLocalizedDate(formatBengaliDisplayEn(selectedDay.bengali_date), calendarLang as 'bn' | 'hi')}
                     </div>
                   </div>
@@ -1390,8 +1392,8 @@ export const PanjikaCalendarView: React.FC<PanjikaCalendarViewProps> = ({ theme 
                       className="font-serif font-bold text-xs sm:text-sm leading-tight mt-0.5 text-[#111111] dark:text-[#F5F2EB]"
                       style={{ color: 'var(--text-primary)' }}
                     >
-                      {calendarLang === 'en'
-                        ? selectedDay.hindi_date
+                      {calendarLang === 'en' || calendarLang === 'all'
+                        ? localizeDigitsInText(selectedDay.hindi_date, i18n?.language)
                         : formatLocalizedDate(selectedDay.hindi_date, calendarLang as 'bn' | 'hi')}
                     </div>
                   </div>

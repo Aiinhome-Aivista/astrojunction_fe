@@ -782,3 +782,173 @@ export function getLocalizedRemedy(
 
   return remedyStr;
 }
+
+const SYNTHESIS_NARRATIVE_KEYS = [
+  'overall_compatibility',
+  'guna_milan',
+  'manglik_dosha',
+  'nadi_analysis',
+  'bhakoot_analysis',
+  'psychological_affinity',
+  'emotional_resonance',
+  'karmic_bond',
+  'physical_harmonization',
+  'family_and_married_life',
+  'wealth_and_prosperity',
+  'final_assessment',
+] as const;
+
+const SYNTHESIS_ARRAY_KEYS = [
+  'major_strengths',
+  'major_challenges',
+  'conflict_resolution',
+  'vedic_remedies',
+] as const;
+
+const textTranslationCache = new Map<string, string>();
+const synthesisTranslationCache = new Map<string, any>();
+
+async function translateSingleText(text: string, targetLang: string): Promise<{ text: string; ok: boolean }> {
+  const trimmed = String(text || '').trim();
+  if (!trimmed || targetLang === 'en') return { text: trimmed, ok: true };
+
+  const cacheKey = `${targetLang}:${trimmed}`;
+  const cached = textTranslationCache.get(cacheKey);
+  if (cached) return { text: cached, ok: true };
+
+  try {
+    const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+    const timeoutId = controller ? setTimeout(() => controller.abort(), 12000) : null;
+    const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(targetLang)}&dt=t&q=${encodeURIComponent(trimmed)}`;
+    const res = await fetch(url, controller ? { signal: controller.signal } : undefined);
+    if (timeoutId) clearTimeout(timeoutId);
+    if (!res.ok) return { text: trimmed, ok: false };
+
+    const data = await res.json();
+    if (Array.isArray(data) && Array.isArray(data[0])) {
+      const translated = data[0]
+        .map((seg: any) => (Array.isArray(seg) && typeof seg[0] === 'string' ? seg[0] : ''))
+        .join('')
+        .trim();
+      if (translated) {
+        const formatted = formatLocalizedDigits(translated, targetLang);
+        textTranslationCache.set(cacheKey, formatted);
+        return { text: formatted, ok: true };
+      }
+    }
+  } catch {
+    // Fall back to original text if offline or blocked
+  }
+  return { text: trimmed, ok: false };
+}
+
+async function runWithConcurrency<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T) => Promise<R>
+): Promise<R[]> {
+  const results: R[] = new Array(items.length);
+  let nextIdx = 0;
+
+  async function runNext() {
+    while (nextIdx < items.length) {
+      const idx = nextIdx++;
+      results[idx] = await worker(items[idx]);
+    }
+  }
+
+  const workers = Array.from({ length: Math.min(concurrency, items.length) }, () => runNext());
+  await Promise.all(workers);
+  return results;
+}
+
+/**
+ * Translates whatever English Daivajna AI Relationship Synthesis comes back from the backend
+ * into the active UI language (hi, bn, ta, fr) strictly client-side, with caching and localized digits.
+ */
+export async function translateAISynthesis(
+  rawSynthesis: any,
+  lang: string,
+  options?: { p1Name?: string; p2Name?: string; t?: any }
+): Promise<any> {
+  if (!rawSynthesis) return rawSynthesis;
+  const normLang = (lang || 'en').split('-')[0].toLowerCase();
+  if (normLang === 'en') {
+    return typeof rawSynthesis === 'object' ? { ...rawSynthesis, language: 'en' } : rawSynthesis;
+  }
+
+  const synthKey = `${normLang}:${JSON.stringify(rawSynthesis)}`;
+  const cachedSynth = synthesisTranslationCache.get(synthKey);
+  if (cachedSynth) return cachedSynth;
+
+  if (typeof rawSynthesis === 'string') {
+    const res = await translateSingleText(rawSynthesis, normLang);
+    if (res.ok) {
+      synthesisTranslationCache.set(synthKey, res.text);
+    }
+    return res.text;
+  }
+
+  if (typeof rawSynthesis !== 'object') return rawSynthesis;
+
+  const p1Name = options?.p1Name || 'Partner 1';
+  const p2Name = options?.p2Name || 'Partner 2';
+  const tFn = options?.t;
+
+  const jobs: Array<{ kind: 'field' | 'array'; key: string; index?: number; source: string }> = [];
+  const result: any = { ...rawSynthesis };
+
+  for (const key of SYNTHESIS_NARRATIVE_KEYS) {
+    const val = rawSynthesis[key];
+    if (typeof val === 'string' && val.trim()) {
+      jobs.push({ kind: 'field', key, source: val });
+    }
+  }
+
+  for (const key of SYNTHESIS_ARRAY_KEYS) {
+    const arr = rawSynthesis[key];
+    if (Array.isArray(arr)) {
+      result[key] = [...arr];
+      arr.forEach((item: any, idx: number) => {
+        const str = typeof item === 'string' ? item : String(item || '');
+        if (!str.trim()) return;
+        if (key === 'vedic_remedies' && tFn) {
+          const curated = getLocalizedRemedy(str, p1Name, p2Name, normLang, tFn);
+          if (curated && curated !== str) {
+            result[key][idx] = formatLocalizedDigits(curated, normLang);
+            return;
+          }
+        }
+        jobs.push({ kind: 'array', key, index: idx, source: str });
+      });
+    }
+  }
+
+  if (jobs.length === 0) {
+    result.language = normLang;
+    synthesisTranslationCache.set(synthKey, result);
+    return result;
+  }
+
+  const translatedItems = await runWithConcurrency(jobs, 6, async (job) => {
+    const res = await translateSingleText(job.source, normLang);
+    return { job, res };
+  });
+
+  let anyOk = false;
+  for (const { job, res } of translatedItems) {
+    if (res.ok) anyOk = true;
+    const value = res.ok ? res.text : formatLocalizedDigits(res.text, normLang);
+    if (job.kind === 'field') {
+      result[job.key] = value;
+    } else if (job.kind === 'array' && typeof job.index === 'number') {
+      result[job.key][job.index] = value;
+    }
+  }
+
+  result.language = anyOk ? normLang : 'en';
+  if (anyOk) {
+    synthesisTranslationCache.set(synthKey, result);
+  }
+  return result;
+}
