@@ -3,10 +3,14 @@ import { Moon, Sun } from 'lucide-react';
 import { SEO } from '../SEO';
 import { AncientTraditionLogo } from '../AncientTraditionLogo';
 import { TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath, type ToolPageContent } from '../../seo/content';
-import { isValidPanjikaDate } from '../../seo/routes';
+import { isValidPanjikaDate, todayIST } from '../../seo/routes';
+import { localArticleByPath, type LocalArticle } from '../../seo/articles';
 import { toolCrumbs } from '../../seo/staticHtml';
 import { normalizePath } from '../../seo/site';
+import { AstrologerSection } from './AstrologerSection';
+import { LocalArticlePage } from './ArticleViews';
 import { BirthChartTool } from './BirthChartTool';
+import { MarriageHoroscopeTool } from './MarriageHoroscopeTool';
 import { HoroscopeSignPage } from './HoroscopeSignPage';
 import { MatchingTool } from './MatchingTool';
 import { PanjikaDayPage } from './PanjikaDayPage';
@@ -17,11 +21,16 @@ import {
 export type PublicRoute =
   | { kind: 'tool'; page: ToolPageContent }
   | { kind: 'horoscope'; sign: string }
-  | { kind: 'panjika'; date: string };
+  | { kind: 'panjika'; date: string; isToday?: boolean }
+  | { kind: 'article'; article: LocalArticle };
 
 /** Public, crawlable pages that render before (and independent of) authentication. */
-export function getPublicSeoRoute(pathname: string): PublicRoute | null {
+export function getPublicSeoRoute(pathname: string, opts: { loggedIn?: boolean } = {}): PublicRoute | null {
   const p = normalizePath(pathname);
+  // /panjika is the signed-in calendar for logged-in users; logged-out visitors and crawlers get today's public Panjika.
+  if (p === '/panjika' && !opts.loggedIn) return { kind: 'panjika', date: todayIST(), isToday: true };
+  const art = localArticleByPath(p);
+  if (art) return { kind: 'article', article: art };
   const tool = TOOL_PAGES.find((t) => t.path === p);
   if (tool) return { kind: 'tool', page: tool };
   const hs = /^\/horoscope\/([a-z-]+)$/.exec(p);
@@ -33,8 +42,9 @@ export function getPublicSeoRoute(pathname: string): PublicRoute | null {
 
 const NAV = [
   { label: 'Kundli Matching', path: '/kundli-matching' },
-  { label: 'Marriage Compatibility', path: '/marriage-compatibility' },
-  { label: 'Birth Chart', path: '/birth-chart' },
+  { label: 'Free Kundli', path: '/free-kundli' },
+  { label: 'Marriage Horoscope', path: '/marriage-horoscope' },
+  { label: 'Marriage Astrologer', path: '/marriage-astrologer' },
   { label: 'Horoscope', path: '/horoscope/aries-today' },
   { label: 'Panjika', path: '/panjika' },
   { label: 'Blog', path: '/blogs' },
@@ -76,7 +86,7 @@ const Footer: React.FC<{ theme: Theme }> = ({ theme }) => (
       <nav aria-label="Tools">
         <h2 className="font-semibold mb-2">Tools</h2>
         <ul className={cx('space-y-1', muted(theme))}>
-          {NAV.slice(0, 3).map((n) => <li key={n.path}><a className="hover:text-[#C9A050]" href={n.path}>{n.label}</a></li>)}
+          {NAV.slice(0, 4).map((n) => <li key={n.path}><a className="hover:text-[#C9A050]" href={n.path}>{n.label}</a></li>)}
           <li><a className="hover:text-[#C9A050]" href="/panjika">Panjika</a></li>
         </ul>
       </nav>
@@ -106,10 +116,13 @@ const ToolPage: React.FC<{ page: ToolPageContent; theme: Theme }> = ({ page, the
     <h1 className={cx('text-3xl sm:text-4xl font-serif font-bold mb-3', heading(theme))}>{page.h1}</h1>
     {page.intro.map((p) => <p key={p.slice(0, 30)} className={cx('leading-relaxed mb-3 max-w-3xl', muted(theme))}>{p}</p>)}
     <div className="mt-6">
-      {page.kind === 'chart' ? <BirthChartTool theme={theme} /> : <MatchingTool mode={page.kind === 'matching' ? 'matching' : 'compatibility'} theme={theme} />}
+      {page.kind === 'chart' && <BirthChartTool theme={theme} />}
+      {page.kind === 'matching' && <MatchingTool mode="matching" theme={theme} />}
+      {page.kind === 'marriage-horoscope' && <MarriageHoroscopeTool theme={theme} />}
+      {page.kind === 'astrologer' && <AstrologerSection theme={theme} />}
     </div>
     <section className="mb-8" aria-labelledby="how-h">
-      <h2 id="how-h" className={cx('text-2xl font-serif font-bold mb-3', heading(theme))}>How this tool works</h2>
+      <h2 id="how-h" className={cx('text-2xl font-serif font-bold mb-3', heading(theme))}>{page.kind === 'astrologer' ? 'How to get started' : 'How this tool works'}</h2>
       <ol className={cx('list-decimal pl-6 space-y-2', muted(theme))}>{page.steps.map((s) => <li key={s.slice(0, 30)}>{s}</li>)}</ol>
     </section>
     {page.sections.map((s) => <SectionBlock key={s.h2} section={s} theme={theme} />)}
@@ -127,12 +140,13 @@ export const PublicSeoApp: React.FC<Props> = ({ route, theme, toggleTheme }) => 
   return (
     <div className={cx('min-h-screen font-sans', theme === 'dark' ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#F0ECE1] text-[#0D0D0F]')}>
       {/* Head metadata comes from the shared route registry so it equals the prerendered HTML. */}
-      <SEO useRegistry noindex={route.kind === 'panjika' && !panjikaOk} />
+      <SEO useRegistry noindex={route.kind === 'panjika' && !panjikaOk && !route.isToday} />
       <Header theme={theme} toggleTheme={toggleTheme} />
       <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         {route.kind === 'tool' && <ToolPage page={route.page} theme={theme} />}
         {route.kind === 'horoscope' && <HoroscopeSignPage sign={zodiacFromSlug(`${route.sign}-today`)!} theme={theme} />}
-        {route.kind === 'panjika' && <PanjikaDayPage date={route.date} theme={theme} onStatus={setPanjikaOk} />}
+        {route.kind === 'panjika' && <PanjikaDayPage date={route.date} theme={theme} onStatus={setPanjikaOk} isToday={route.isToday} />}
+        {route.kind === 'article' && <LocalArticlePage article={route.article} theme={theme} />}
       </main>
       <Footer theme={theme} />
     </div>

@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { CANONICAL_HOST, CANONICAL_ORIGIN, REDIRECT_HOSTS, canonicalUrl, normalizePath } from './src/seo/site';
-import { buildRobotsTxt, buildSitemapXml, isValidPanjikaDate, resolveRoute, sitemapEntries } from './src/seo/routes';
+import { buildRobotsTxt, buildSitemapXml, isValidPanjikaDate, legacyRedirectFor, resolveRoute, sitemapEntries, todayIST } from './src/seo/routes';
 import { injectRouteMeta, type MetaOverride } from './src/seo/injectHead';
 import { esc as escHtml, staticBodyFor } from './src/seo/staticHtml';
 import { horoscopeCategoryLabel, zodiacFromSlug } from './src/seo/content';
@@ -91,6 +91,15 @@ app.use((req, res, next) => {
   if (!needsHostFix && !needsSchemeFix && !needsPathFix) return next();
 
   return res.redirect(isRead ? 301 : 308, `${CANONICAL_ORIGIN}${pathPart}${query}`);
+});
+
+// Retired URLs (replaced by /kundli-matching and /free-kundli): one 301 hop, query preserved.
+app.use((req, res, next) => {
+  if (req.method !== 'GET' && req.method !== 'HEAD') return next();
+  const target = legacyRedirectFor(req.path);
+  if (!target) return next();
+  const qi = req.originalUrl.indexOf('?');
+  return res.redirect(301, `${target}${qi >= 0 ? req.originalUrl.slice(qi) : ''}`);
 });
 
 app.use(express.json({ limit: '10mb' }));
@@ -947,13 +956,14 @@ const APP_NOINDEX_PATHS = [
 async function resolvePageForRequest(urlPath: string): Promise<{ status: number; override?: MetaOverride; known: boolean }> {
   const p = normalizePath(urlPath);
   const hs = /^\/horoscope\/([a-z-]+)$/.exec(p);
+  const today = todayIST();
   if (hs && resolveRoute(p)) {
     const z = zodiacFromSlug(hs[1])!;
     const daily = await dailyHoroscopeHtml(z.id, z.name);
-    return daily
-      ? { status: 200, known: true, override: { bodyHtml: staticBodyFor(p) + daily } }
-      : { status: 200, known: true };
+    // The H1 carries today's date, so this page is always rendered per request.
+    return { status: 200, known: true, override: { bodyHtml: staticBodyFor(p, { today }) + (daily || '') } };
   }
+  if (p === '/panjika') return { status: 200, known: true, override: { bodyHtml: staticBodyFor(p, { today }) } };
   if (resolveRoute(p)) return { status: 200, known: true };
 
   if (/^\/panjika\/[^/]+$/.test(p) || /^\/horoscope\/[^/]+$/.test(p)) {

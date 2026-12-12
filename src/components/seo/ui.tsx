@@ -1,6 +1,6 @@
 import React from 'react';
 import type { Crumb, FaqItem } from '../../seo/site';
-import type { RelatedLink, TextSection } from '../../seo/content';
+import type { RelatedLink, TextSection, TextTable } from '../../seo/content';
 
 export type Theme = 'dark' | 'light';
 
@@ -35,12 +35,35 @@ export const Breadcrumbs: React.FC<{ crumbs: Crumb[]; theme: Theme }> = ({ crumb
   </nav>
 );
 
+export const DataTable: React.FC<{ table: TextTable; theme: Theme }> = ({ table, theme }) => (
+  <div className="overflow-x-auto mb-4">
+    <table className="w-full text-sm border-collapse">
+      <caption className="sr-only">{table.caption}</caption>
+      <thead>
+        <tr className={cx('text-left border-b-2', theme === 'dark' ? 'border-[#C9A050]/40' : 'border-[#C9A050]/60')}>
+          {table.headers.map((h) => <th key={h} scope="col" className={cx('py-2 pr-4 font-semibold', heading(theme))}>{h}</th>)}
+        </tr>
+      </thead>
+      <tbody>
+        {table.rows.map((r) => (
+          <tr key={r[0]} className={cx('border-b align-top', theme === 'dark' ? 'border-[#2A2A2E]' : 'border-gray-200')}>
+            {r.map((c, i) => (i === 0
+              ? <th key={i} scope="row" className="py-2 pr-4 text-left font-semibold text-[#C9A050]">{c}</th>
+              : <td key={i} className={cx('py-2 pr-4', muted(theme))}>{c}</td>))}
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  </div>
+);
+
 export const SectionBlock: React.FC<{ section: TextSection; theme: Theme }> = ({ section, theme }) => (
   <section className="mb-8">
     <h2 className={cx('text-2xl font-serif font-bold mb-3', heading(theme))}>{section.h2}</h2>
     {section.paragraphs?.map((p) => (
       <p key={p.slice(0, 40)} className={cx('leading-relaxed mb-3', muted(theme))}>{p}</p>
     ))}
+    {section.table && <DataTable table={section.table} theme={theme} />}
     {section.items && (
       <ul className={cx('list-disc pl-6 mb-3 space-y-1', muted(theme))}>
         {section.items.map((i) => <li key={i}>{i}</li>)}

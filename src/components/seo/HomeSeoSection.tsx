@@ -34,7 +34,7 @@ export const HomeSeoSection: React.FC<{ theme: Theme }> = ({ theme }) => (
       </ul>
       <p className={cx('text-center text-sm mt-6', muted(theme))}>
         Learn more <a className="underline" href="/about-us">about Astro Junction</a>, read the <a className="underline" href="/blogs">astrology blog</a>,
-        check the <a className="underline" href="/panjika">Panjika</a> or browse the <a className="underline" href="/faq">FAQ</a>.
+        check <a className="underline" href="/panjika">today’s Panjika</a>, read our <a className="underline" href="/blogs/manglik-dosha">Manglik Dosha guide</a> or browse the <a className="underline" href="/faq">FAQ</a>.
       </p>
     </nav>
   </section>

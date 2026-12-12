@@ -629,6 +629,20 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
               ))}
             </ul>
 
+            {activeLang === 'en' && (
+              <>
+                <h2 className={`text-2xl font-serif font-bold pt-4 mb-2 ${isLight ? 'text-[#1E1B15]' : 'text-[#FAF5E8]'}`}>
+                  Our astrologers and Vedic approach
+                </h2>
+                <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>
+                  Astro Junction follows the classical Vedic (Jyotish) method. Charts use the sidereal zodiac, planetary positions are calculated with the Swiss Ephemeris, and readings are organised around the Lagna, Moon sign, nakshatra, houses and Vimshottari dasha. Our tools show calculated values only; when a calculation is unavailable we say so instead of showing an estimate.
+                </p>
+                <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>
+                  Consultations are 1-on-1 sessions with astrologers on our panel, where a person can weigh doshas, cancellation rules and your circumstances in a way software cannot. We do not promise outcomes or exact dates. Learn more about <a href="/marriage-astrologer" className={`font-semibold underline decoration-[#C9A050] underline-offset-4 ${isLight ? 'text-[#8C6218]' : 'text-[#C9A050]'}`}>talking to a marriage astrologer</a>, or try the free <a href="/kundli-matching" className={`font-semibold underline decoration-[#C9A050] underline-offset-4 ${isLight ? 'text-[#8C6218]' : 'text-[#C9A050]'}`}>Kundli matching</a> and <a href="/free-kundli" className={`font-semibold underline decoration-[#C9A050] underline-offset-4 ${isLight ? 'text-[#8C6218]' : 'text-[#C9A050]'}`}>Kundli</a> tools.
+                </p>
+              </>
+            )}
+
             <h2
               className={`text-2xl font-serif font-bold pt-4 mb-2 ${
                 isLight ? 'text-[#1E1B15]' : 'text-[#FAF5E8]'

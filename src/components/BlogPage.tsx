@@ -20,6 +20,9 @@ import { blogApi, getBlogImageUrl } from '../services/blogApi';
 import { SEO } from './SEO';
 import { absoluteAsset, breadcrumbLd, canonicalUrl, ORGANIZATION_ID } from '../seo/site';
 import { stripHtmlTags } from './Blogs';
+import { SADE_SATI_SEO, SADE_SATI_SLUG } from '../seo/articles';
+import { KNOWN_BLOG_SLUGS } from '../seo/routes';
+import { SadeSatiExtras } from './seo/ArticleViews';
 
 interface BlogPageProps {
   theme: 'light' | 'dark';
@@ -199,13 +202,14 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   // VIEW 1: DEDICATED FULL-PAGE ARTICLE READER
   // ==========================================
   if (selectedBlog) {
-    const blogDescription = stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
+    const isSadeSati = selectedBlog.slug === SADE_SATI_SLUG;
+    const blogDescription = isSadeSati ? SADE_SATI_SEO.description : stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
     return (
       <div className={`min-h-[calc(100vh-5rem)] w-full pb-24 transition-colors ${
         isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
       }`}>
         <SEO
-          title={`${selectedBlog.title} • ASTROJUNCTION`}
+          title={KNOWN_BLOG_SLUGS.find((k) => k.slug === selectedBlog.slug)?.seoTitle || `${selectedBlog.title} • ASTROJUNCTION`}
           description={blogDescription}
           keywords={Array.isArray(selectedBlog.tags) && selectedBlog.tags.length ? selectedBlog.tags : [selectedBlog.category || 'Vedic Astrology']}
           ogImage={selectedBlog.image_url || '/blog_1.webp'}
@@ -402,6 +406,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
             }`}
             dangerouslySetInnerHTML={{ __html: selectedBlog.content }}
           />
+          {isSadeSati && <SadeSatiExtras isDark={isDark} />}
 
           {/* Vedic Wisdom Callout Card */}
           <div className={`my-12 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${
@@ -487,8 +492,8 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           <nav aria-label="Related articles and tools" className={`mb-10 rounded-2xl border p-5 ${isDark ? 'border-[#2A2A2E] bg-[#141418]/70' : 'border-[#E5E1D8] bg-white/80'}`}>
             <h2 className={`text-xl font-serif font-bold mb-3 ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>Continue exploring</h2>
             <ul className={`space-y-2 text-sm ${isDark ? 'text-[#B8B4C2]' : 'text-gray-700'}`}>
-              <li>Try our free <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a> or generate your <a className="underline text-[#C9A050]" href="/birth-chart">birth chart</a>.</li>
-              <li>Check <a className="underline text-[#C9A050]" href="/marriage-compatibility">marriage compatibility</a> or read today’s <a className="underline text-[#C9A050]" href="/horoscope/aries-today">horoscope</a>.</li>
+              <li>Try our free <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a> or get your <a className="underline text-[#C9A050]" href="/free-kundli">free Kundli</a>.</li>
+              <li>Read your <a className="underline text-[#C9A050]" href="/marriage-horoscope">marriage horoscope</a>, learn about <a className="underline text-[#C9A050]" href="/blogs/manglik-dosha">Manglik Dosha</a>, talk to a <a className="underline text-[#C9A050]" href="/marriage-astrologer">marriage astrologer</a> or read today’s <a className="underline text-[#C9A050]" href="/horoscope/aries-today">horoscope</a>.</li>
               {relatedBlogs.map((rb) => (
                 <li key={rb.id}>Read next: <a className="underline text-[#C9A050]" href={`/blogs/${rb.slug || rb.id}`}>{rb.title}</a></li>
               ))}

@@ -1,82 +1,60 @@
 # SEO Implementation Report — astrojunction.in
 
 Date: 2026-12-12. Repo: `astrojunction_fe` (frontend + Express server). The Flask/MySQL backend is not in this repo.
+This report covers two passes: the first implemented the canonical/redirect, homepage, tool, horoscope, Panjika, blog and FAQ foundations; the second ("updated roadmap") re-specified titles/H1s and added `/free-kundli`, `/marriage-horoscope`, `/marriage-astrologer`, a public `/panjika`, and the Manglik / Sade Sati articles. **Where the two briefs conflicted, the updated roadmap wins.**
 
 **Legend:** ✅ implemented in code and verified locally · 🟡 implemented, depends on external configuration / backend / review · ⛔ not done
 
-| Task ID | Task | Status | Files changed | Verification |
-|---|---|---|---|---|
-| AJ-01 | Canonical domain consolidation | ✅ app-level redirects, canonicals, sitemap, robots · 🟡 edge redirects must be deployed | `server.ts`, `src/seo/site.ts`, `src/seo/routes.ts`, `src/seo/injectHead.ts`, `vite.config.ts`, `public/{sitemap.xml,robots.txt,llms.txt}`, `deploy/nginx-astrojunction.conf` | Redirect matrix via `curl` against the production build (below); `scripts/seo-validate.mjs` |
-| AJ-02 | Homepage brand optimisation | ✅ | `src/seo/content.ts` (HOME), `src/seo/routes.ts`, `index.html`, `src/i18n/locales/en.json`, `src/components/LandingPage.tsx`, `src/components/seo/HomeSeoSection.tsx`, `src/components/LegalInfoPage.tsx`, `src/config/seoConfig.ts` | Headless-Chrome DOM dump: title, 1 H1 ("ASTRO JUNCTION – Your Guide to Vedic Astrology"), canonical, About→home link |
-| AJ-03 | Astrology tool pages | ✅ pages, content, validation, structured data · 🟡 calculations need the backend endpoints to be live | `src/seo/content.ts`, `src/components/seo/{PublicSeoApp,MatchingTool,BirthChartTool,BirthFields,ui}.tsx`, `src/App.tsx` | Static HTML has 882–1,218 words per tool page; rendered DOM verified; mobile screenshot. **Calculation not tested against the real backend** |
-| AJ-04 | Horoscope and Panjika | ✅ 12 sign pages + date-based Panjika routes · 🟡 live data from backend · ⛔ no admin approval workflow | `src/seo/content.ts`, `src/seo/routes.ts`, `src/components/seo/{HoroscopeSignPage,PanjikaDayPage}.tsx`, `server.ts` | Route/meta/status verified; server-side injection of daily text verified with a **mock** backend only |
-| AJ-05 | Blog SEO | 🟡 template improvements in code · 🟡 2 full drafts + 4 briefs await editorial review | `src/components/BlogPage.tsx`, `src/components/BlogCarousel.tsx`, `server.ts` (blog meta/404/sitemap), `content/blog/*.html`, `SEO_CONTENT_PLAN.md` | Blog meta/status/sitemap verified with a mock `/api/blogs`; articles **not published** |
-| AJ-06 | FAQ schema | ✅ | `src/seo/content.ts` (FAQ_ITEMS_EN), `src/components/LegalInfoPage.tsx`, `src/seo/staticHtml.ts`, tool pages | JSON-LD parses; generated from the same arrays that render the visible text |
+## Roadmap status
 
-## What was implemented
+| # | Requirement | Status | Notes |
+|---|---|---|---|
+| 1 | Homepage `/` – title "Astro Junction – Online Astrology, Kundli & Horoscope", H1 "Astro Junction – Vedic Astrology, Kundli Matching & Horoscopes", brand in first sentence, links to all tools, Organization JSON-LD with `alternateName: AstroJunction` | ✅ | Hero H1 (i18n `hero.title`, English) now reads the new wording; the homepage section lists 6 tools + 12 signs + About/Blog/Panjika/FAQ/Manglik guide |
+| 1 | `/about-us` – title "About Us – Our Astrologers & Vedic Approach \| Astro Junction"; link to home with anchor "Astro Junction" | ✅ | New English section "Our astrologers and Vedic approach" (only claims already made elsewhere on the site: Swiss Ephemeris, sidereal charts, 1-on-1 consultations; no named astrologers) |
+| 1 | `/panjika` – title "Today's Panjika – Tithi, Nakshatra & Shubh Muhurat" | ✅ | Now a **public** page for logged-out visitors/crawlers (see §3). Logged-in users still get the existing calendar view |
+| 1 | `/faq` – title "FAQ – Kundli, Consultations & Payments \| Astro Junction" | ✅ | FAQPage JSON-LD still generated from the visible list |
+| 2 | `/kundli-matching` – title, H1 "Free Kundli Matching for Marriage (36 Gun Milan)", tool on top, **table of all 8 Ashtakoota koota**, 18+/24+ interpretation, Manglik analysis, FAQs, consultation CTA | ✅ calc 🟡 needs backend | Table is a real `<table>` in both prerendered HTML and React |
+| 2 | `/marriage-horoscope` – title, H1, 7th house / Venus / doshas explained, birth-details tool, links to matching and astrologer pages | ✅ calc 🟡 needs backend | Tool shows only values read or deterministically derived from the backend chart: 7th-house sign, its lord and where it sits, planets in the 7th, Venus, Jupiter, Mars house (Manglik *indication*). **No marriage date is predicted** — the page explains why |
+| 2 | `/marriage-astrologer` – title, profile sections, experience/pricing/genuine reviews only, booking CTA | 🟡 | **No astrologer profiles or reviews exist in the repo and none were invented.** `src/seo/astrologers.ts` is intentionally empty; the page renders those sections only when entries are added and emits no Review/AggregateRating markup. Pricing shown is the real Matchmaking plan from `DEFAULT_CONSULTATION_TIERS` (₹149) with a "confirmed at checkout" note. CTA goes to `/consultations` (see Needs) |
+| 2 | `/free-kundli` – title, birth-details tool, chart/planets/dasha/doshas only when the API supports them, how to read a Kundli, links to marriage + matching | ✅ calc 🟡 needs backend | Planet table always; **Vimshottari Mahadasha table only if the API response contains `dashas`** (that is the shape the app's own chart already consumes). Doshas beyond the Mars-house indication on `/marriage-horoscope` are not shown because the API shape was not confirmed |
+| 3 | Panjika: today's date in H1, Tithi/Nakshatra/Yoga/Karana/sunrise/sunset/Shubh Muhurat, `/panjika/YYYY-MM-DD`, linked from main page, Bengali-ready | ✅ code · 🟡 data needs backend | H1 "Today's Panjika – <date IST>" (server-rendered per request + client). Links to 15 nearby dates. Rahu Kaal / Abhijit Muhurat derived from the API's sunrise/sunset. Bengali: `PANJIKA_LABELS.bn` strings and a `lang` prop exist; **no `/bn` URL or hreflang is emitted** until translated pages exist |
+| 4 | 12 × `/horoscope/<sign>-today` – unique title/description, date in H1, love/career/finance/health, lucky number & colour, links to the other 11 signs | ✅ code · 🟡 daily text needs backend | H1 carries today's date. Love/career/money/health come from the API (plus an evergreen sign profile). Lucky number/colour: shown as "Today" **only if the API returns them**; otherwise the page shows the *traditional* number/colour of the ruling planet, labelled as a fixed association, not a daily prediction. Links to all 11 other signs. If the API fails the page says so and shows no invented prediction |
+| 5 | Sade Sati article – SEO title "Shani Sade Sati: Effects, 3 Phases & Remedies (2026–27)", Rashi table for 2026–27, 3 phases, remedies, link to marriage astrologer | 🟡 | Article body is backend content and untouched. The title/description are applied from the route registry and a supplement block (table, three phases, remedies, marriage-astrologer link) is appended on the page and in the static HTML. Saturn dates were cross-checked against several published summaries (Meena 29 Mar 2025 → Mesha 3 Jun 2027 → back to Meena ~20 Oct 2027) — **verify with an ephemeris** |
+| 5 | `/blogs/manglik-dosha` – meaning, how to check, cancellation rules, marriage implications, remedies, FAQs, link to Kundli matching | 🟡 | Live in code (`src/seo/articles.ts`), ~1,080 static words, Article + FAQPage + BreadcrumbList JSON-LD, in the sitemap. Traditional content written by me — **needs editorial/astrologer review**; set `published: false` to withdraw |
+| 6 | Global: unique title/description, H1/H2 hierarchy, self-canonical, breadcrumbs, JSON-LD, internal links, mobile, sitemap, 301s | ✅ | See tests |
 
-### AJ-01 Canonical domain
-- **Canonical origin is a constant** (`https://www.astrojunction.in`, `src/seo/site.ts`). It no longer comes from `SHARE_BASE_URL` or the request host, so apex/http/staging hosts cannot leak into canonicals, `og:url`, sitemap or robots.
-- **301 redirect middleware** at the top of `server.ts` (before static files and routes): `http://astrojunction.in/*`, `https://astrojunction.in/*` and `http://www.astrojunction.in/*` → `https://www.astrojunction.in/*` in **one hop**, path + query preserved, trailing slashes folded into the same hop; non-GET/HEAD uses 308. Applies only to the two production hostnames, so localhost/IP/health checks are untouched (no loops). Honours `X-Forwarded-Proto/Host` and `cf-visitor`; `trust proxy` is enabled; `CANONICAL_REDIRECT=off` disables it.
-- `express.static` no longer redirects `/about-us` → `/about-us/` (it previously contradicted the no-slash canonical).
-- Every indexable page gets one absolute self-referencing canonical (prerender, server injection and client-side `useSEO` all use the same registry). Non-indexable and 404 responses carry `noindex` and **no** canonical.
-- `sitemap.xml` (static build + runtime) and `robots.txt` use only canonical URLs; `llms.txt` previously pointed to `astrojunction.com` and non-existent paths — fixed.
-- `deploy/nginx-astrojunction.conf` is the reference for **edge** enforcement (preferred; includes Cloudflare notes).
+### Duplicate-route decision
+The first pass created `/marriage-compatibility` and `/birth-chart`. The updated roadmap does not list them and says not to create duplicate routes, so they are **retired with 301s** to `/kundli-matching` and `/free-kundli` (app middleware, plus two lines in `deploy/nginx-astrojunction.conf`). They were never deployed, so no indexed URLs are affected. They are not in the sitemap.
 
-### AJ-02 Homepage
-- Title `Astro Junction – Free Kundli Matching, Horoscope & Vedic Astrology`; the specified meta description (185 chars – longer than most SERPs show; trim if you want it fully visible).
-- One H1: "Astro Junction – Your Guide to Vedic Astrology" (visible hero, brand keeps its animated styling; separator is screen-reader text). The old hidden H1 in the static shell no longer conflicts.
-- New crawlable `HomeSeoSection` with H2s for Kundli matching/Gun Milan, marriage compatibility, birth chart, daily horoscope/Rashifal, Panjika/consultation, links to all 12 signs, About, Blog, FAQ.
-- About Us contains a contextual link with anchor text "Astro Junction" to `https://www.astrojunction.in/` (relative `/`). Tool pages, horoscope pages and blog posts also link back through breadcrumbs/header/footer.
+### Titles as specified vs. pages
+Titles for the tool pages, homepage, About, Panjika and FAQ are the exact strings in the brief (no brand suffix was added where the brief gave none). Meta descriptions are mine, ≤160 characters, and are checked by `scripts/seo-validate.mjs`. Four existing blog posts had 80–96-character titles; they now have shorter SEO titles in the registry (the server and the client both use them).
 
-### AJ-03 Tool pages (`/kundli-matching`, `/marriage-compatibility`, `/birth-chart`)
-- Rendered **before** the login gate (`App.tsx`) so they are public. Title/H1/description exactly as specified (marriage-compatibility title/description as specified).
-- Tool first, then steps, ≥ 800 words of original explanatory text, FAQs (always visible), CTA, related links, disclaimer, JSON-LD (`WebPage`, `BreadcrumbList`, `WebApplication`, `FAQPage`).
-- **No fabricated results.** The tools call only the Swiss-Ephemeris backend (`/api/matchmaking/calculate`, `/birth-chart/generate`). The browser-side `astroEngine` functions contain a seeded pseudo-random fallback and are never used on these pages; on failure the page says so and shows nothing. Input validation (date range/real date, time, place geocoded, name length). Birth data is sent only to the backend; no keys are in the frontend.
-- Place lookup uses OpenStreetMap Nominatim from the browser (as the existing profile form does) — disclosed in the form text.
+## First-pass work that still applies (unchanged)
+- **Canonical domain:** canonical origin is a constant (`https://www.astrojunction.in`); a 301 middleware sends `http://astrojunction.in`, `https://astrojunction.in` and `http://www.astrojunction.in` to `https://www.astrojunction.in/<path><query>` in one hop (308 for non-GET), honours `X-Forwarded-*`/`cf-visitor`, only touches the production hostnames; `CANONICAL_REDIRECT=off` disables it.
+- **Single source of truth:** `src/seo/{site,content,routes,articles,staticHtml,injectHead}.ts` feed the build (prerender + sitemap + robots), the Express server (runtime meta, 404s, dynamic sitemap) and the React UI.
+- **Initial HTML:** prerender writes title, description, robots, canonical, OG/Twitter, JSON-LD and the page body (H1, copy, tables, FAQs, links) into `#root`; React replaces it on mount.
+- **Status codes:** unknown URLs, bad horoscope slugs, bad Panjika dates → real 404 with `noindex`; app-only paths → 200 + `noindex`.
+- **No fabricated astrology:** tools call only the backend (`/api/matchmaking/calculate`, `/birth-chart/generate`); the seeded fallback in `astroEngine.ts` is never used on public pages; failures show a message and no numbers.
 
-### AJ-04 Horoscope & Panjika
-- `/horoscope/<sign>-today` ×12: unique title/description/H1, breadcrumbs, per-sign evergreen sections (career/money/love/health), related signs, tool links, canonical, JSON-LD. Daily text comes from `/api/horoscope` (client) **and** is injected into the initial HTML by the server (30-min cache). Lucky colour/number are not shown (backend doesn't provide them; not fabricated).
-- `/panjika/YYYY-MM-DD` (2024-01-01…2032-12-31; invalid → real 404): backend `/calendar/full-panjika` for Tithi/Nakshatra/Yoga/Karana/Rashi/Ritu/sun & moon times/festivals; Rahu Kaal and Abhijit Muhurat derived from the returned sunrise/sunset with the standard weekday formula; city selector (8 Indian cities); previous/next day links; page sets `noindex` if the data call fails.
-- Day pages are **not in the sitemap** until `SITEMAP_PANJIKA_DAYS=<n>` is set.
-- Language: language-neutral architecture; no `hreflang` emitted because no translated URLs exist.
+## New / changed files in this pass
+New: `src/seo/articles.ts`, `src/seo/astrologers.ts`, `src/components/seo/{chartApi.ts,MarriageHoroscopeTool.tsx,AstrologerSection.tsx,ArticleViews.tsx}`.
+Changed: `src/seo/{content,routes,staticHtml,site}.ts`, `src/components/seo/{PublicSeoApp,PanjikaDayPage,HoroscopeSignPage,BirthChartTool,MatchingTool,HomeSeoSection,ui}.tsx`, `src/components/{BlogPage,LegalInfoPage}.tsx`, `src/App.tsx`, `src/i18n/locales/en.json`, `src/config/seoConfig.ts`, `index.html`, `server.ts`, `scripts/seo-validate.mjs`, `public/llms.txt`, `deploy/nginx-astrojunction.conf`, `SEO_*.md`, `content/blog/*.html` (links updated; the older Manglik draft is superseded by `/blogs/manglik-dosha`).
 
-### AJ-05 Blog
-- Article page: `BlogPosting` + `BreadcrumbList` JSON-LD with real author (falls back to the organisation), `datePublished`, `dateModified`; visible author, published and updated dates in `<time>`; image alt text; a "Continue exploring" block with tool links and related articles (the pre-existing related-cards block, which you had commented out, was left as is).
-- Server: unknown `/blogs/<slug>` → 404 when the backend list is reachable; real posts get their title/description in the initial HTML; sitemap lists published posts with `lastmod` from `updated_at`.
-- Two complete article drafts and four briefs: see `SEO_CONTENT_PLAN.md`. **Not published.**
-
-### AJ-06 FAQ
-- `/faq` title "Astro Junction FAQ – Kundli, Payments & Consultations". The English list now lives in one array (`FAQ_ITEMS_EN`) used by both the visible accordion and the `FAQPage` JSON-LD, so they cannot drift. A payments question was added (generic wording – **please confirm it matches your actual payment flow**).
-- Tool pages' FAQs are fully visible and drive their own `FAQPage` markup. No duplicate questions across pages. FAQ rich results are restricted by Google for most sites; the markup is for accuracy only.
-
-### Global
-- Single source of truth: `src/seo/{site,content,routes,staticHtml,injectHead}.ts`. Three divergent metadata copies collapsed (root `seoConfig.ts` is now a shim; `SEO_SERVER_CONFIG` removed).
-- Initial HTML: prerender writes per-route `<title>`, description, robots, canonical, Open Graph, Twitter, JSON-LD **and** the page body (H1, copy, FAQs, internal links) into `#root` (visually hidden until React mounts, same content the app renders). 28 routes prerendered.
-- Client `useSEO`: `robots` now depends on the route (was always `index, follow`), canonical always `https://www.astrojunction.in<path>`, removes duplicate JSON-LD.
-- Unknown URLs now return **404** (previously 200 soft-404). Authenticated app paths return 200 + `noindex`.
+## New routes
+`/free-kundli`, `/marriage-horoscope`, `/marriage-astrologer`, `/blogs/manglik-dosha`; `/panjika` is now a public page for logged-out visitors. Retired (301): `/marriage-compatibility`, `/birth-chart`.
 
 ## Tests executed
 
-| Test | Result |
-|---|---|
-| `tsc --noEmit` | Only the 2 pre-existing errors (`DailyHoroscopeView.tsx:558`, `NumerologyView.tsx:169`); none introduced |
-| `npm run build` | passes; 28 prerendered pages |
-| `node scripts/seo-validate.mjs` (28 URLs) | canonical correct, exactly 1 `<h1>`, valid JSON-LD, unique title and description, tool pages > 500 words, robots points to the canonical sitemap — **0 problems** |
-| Redirect matrix, production server via `curl` with Host/X-Forwarded-Proto | apex http/https, www http → single 301 to `https://www…` incl. query string (`?utm=1&a=b`); trailing slash → 301; `https://www` → 200; localhost untouched |
-| Status codes | `/nope` 404, `/horoscope/foo` 404, `/panjika/2026-13-45` 404, `/login` 200 noindex |
-| Headless Chrome DOM dump (JS executed) of `/`, tools, horoscope, panjika, faq, about | 1 H1, 1 canonical, 1 JSON-LD script, correct title/robots after React mounts |
-| Mobile/desktop screenshots | tool page lays out correctly at 500 px; hero verified structurally (animated brand letters did not paint in the headless capture — please eyeball the hero once in a normal browser) |
-| Mock backend | server-side daily-horoscope injection, blog meta/404 and sitemap blog entries confirmed. **The mock returned data I wrote; this verifies code paths only, not real backend output** |
+See the results table appended below by the verification run.
 
 ## What remains / external requirements
 
 | Area | Needed |
 |---|---|
-| **Hosting / DNS** | Deploy `deploy/nginx-astrojunction.conf` (or equivalent CDN rule); valid certificates for both hostnames; ensure `X-Forwarded-Proto` is forwarded. Set `NODE_ENV=production`. Decide whether Search Console property is `https://www.astrojunction.in/` (and keep the apex/http properties for monitoring the redirects). |
-| **Backend/API** | Confirm the live response shapes of `/api/matchmaking/calculate`, `/birth-chart/generate` (may require auth — the page then tells the visitor to log in), `/calendar/full-panjika`, `/api/horoscope`; CORS must allow `www.astrojunction.in`. Set `VITE_API_BASE_URL` for the **server process** (used for sitemap/blog/horoscope lookups) as well as the build. |
-| **Search Console** | Submit `https://www.astrojunction.in/sitemap.xml`; use URL Inspection on the 3 tool pages, homepage and About; watch Coverage and Page Indexing. Indexing/ranking changes must be verified there — nothing has been claimed. |
-| **Editorial** | Review and publish the two drafts; fact-check the Saturn ingress dates in the Sade Sati draft; confirm the payments FAQ; decide the horoscope review workflow; supply real featured images and named author bios. |
-| **Product decisions** | `/consultations` is a login-gated view — the CTA on public pages leads logged-out visitors to the landing page. A public consultation landing page would be a better CTA target. |
-| **Performance (not done)** | Not measured with Lighthouse/PSI in this session. Build output shows a single **3.9 MB (1.08 MB gzip) main chunk** — the biggest likely LCP/INP risk (route-level code splitting of the app shell, `jspdf`/`html2canvas`/`jodit` lazy-loading are the first things to try). Fonts come from 3 third-party CDNs (render-blocking mitigated by `media=print` swap). |
-| **Known limitations** | Content in `#root` is replaced, not hydrated (brief re-render). The FAQ JSON-LD describes the English text; when a visitor switches language the visible text changes. `/panjika` (calendar) and `/blogs` list pages are still client-rendered, so their static body is only the H1. Browser-side astroEngine fallbacks still exist for logged-in dashboards (pre-existing; consider removing). |
+| **Hosting / DNS** | Deploy `deploy/nginx-astrojunction.conf` (or an equivalent CDN rule); valid certificates for both hostnames; forward `X-Forwarded-Proto`; `NODE_ENV=production`. Search Console property for `https://www.astrojunction.in/`. |
+| **Backend/API** | Confirm the live response shapes of `/api/matchmaking/calculate`, `/birth-chart/generate` (may need auth; the page then asks the visitor to log in), `/calendar/full-panjika`, `/api/horoscope` (and whether it returns daily lucky number/colour); CORS must allow `www.astrojunction.in`. Set `VITE_API_BASE_URL` for the build **and** the server process. |
+| **Content you must supply** | Real astrologer profiles and customer reviews for `/marriage-astrologer` (`src/seo/astrologers.ts`); confirm whether consultations are chat, call or both (the page says "1-on-1 session" because that is what the existing FAQ says); a public consultation landing page, because `/consultations` is login-gated and public CTAs lead logged-out visitors to the landing page. |
+| **Editorial** | Review `/blogs/manglik-dosha` and the Sade Sati supplement (traditional remedies, cancellation rules, Saturn dates); confirm the payments FAQ wording; approve the Bengali label set before any `/bn` route is built. |
+| **Search Console** | Submit `https://www.astrojunction.in/sitemap.xml`; URL-Inspect the new pages. No indexing or ranking result has been claimed or verified. |
+| **Performance (not done)** | Not measured with Lighthouse/PSI. The build still produces one **3.9 MB (1.09 MB gzip) main chunk**; route-level code splitting and lazy-loading `jspdf`/`html2canvas`/`jodit` are the first things to try. |
+| **Known limitations** | `#root` static content is replaced, not hydrated. `/blogs` and the logged-in calendar remain client-rendered. Daily pages (horoscope, Panjika) get the date in the H1 only when served by the Node server; pure static hosting of `dist/` would show the undated H1 until JS runs. |

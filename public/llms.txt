@@ -1,16 +1,18 @@
 # Astro Junction
 
-> Astro Junction (https://www.astrojunction.in) is a Vedic astrology platform offering free Kundli matching (36 Gun Milan), marriage compatibility, birth chart (Janam Kundli), daily horoscope, Panjika and astrologer consultations. Planetary positions are calculated with the Swiss Ephemeris.
+> Astro Junction (https://www.astrojunction.in) is a Vedic astrology platform offering free Kundli matching (36 Gun Milan), free Kundli (Janam Kundli), marriage horoscope, marriage astrologer consultations, daily horoscope and Panjika. Planetary positions are calculated with the Swiss Ephemeris.
 
 ## Free tools
 - [Kundli Matching & 36 Gun Milan](https://www.astrojunction.in/kundli-matching): Ashtakoota score, Manglik, Nadi and Bhakoot dosha for two birth charts.
-- [Marriage Compatibility](https://www.astrojunction.in/marriage-compatibility): Strengths, points to discuss and dosha notes from birth details.
-- [Free Birth Chart](https://www.astrojunction.in/birth-chart): Vedic Lagna, Moon sign, nakshatra and planet positions.
+- [Free Kundli](https://www.astrojunction.in/free-kundli): Vedic Lagna, Moon sign, nakshatra and planet positions by date of birth.
+- [Marriage Horoscope](https://www.astrojunction.in/marriage-horoscope): 7th house, its lord, Venus and Mars from your birth chart.
+- [Marriage Astrologer](https://www.astrojunction.in/marriage-astrologer): How marriage consultations work.
 
 ## Daily content
 - [Aries horoscope today](https://www.astrojunction.in/horoscope/aries-today): Daily horoscope pages exist for all twelve signs at /horoscope/<sign>-today.
-- [Panjika](https://www.astrojunction.in/panjika): Vedic calendar; day pages at /panjika/YYYY-MM-DD.
+- [Today's Panjika](https://www.astrojunction.in/panjika): Tithi, Nakshatra and Shubh Muhurat; day pages at /panjika/YYYY-MM-DD.
 - [Blog](https://www.astrojunction.in/blogs): Vedic astrology guides.
+- [Manglik Dosha guide](https://www.astrojunction.in/blogs/manglik-dosha): Meaning, how to check, cancellation and remedies.
 
 ## Company & Policies
 - [About Us](https://www.astrojunction.in/about-us)

@@ -1,31 +1,9 @@
 import React, { useState } from 'react';
-import { api, ApiError } from '../../services/api';
-import { API_ENDPOINTS } from '../../config/api_config';
 import { BirthFields, emptyPerson, PersonInput, validatePerson } from './BirthFields';
+import { requestChart, deg, type ChartData } from './chartApi';
 import { cx, goldButton, heading, muted, panel, Theme } from './ui';
 
-/**
- * Birth chart tool. Uses the Swiss-Ephemeris backend only (/birth-chart/generate).
- * The browser-side approximation in astroEngine.calculateVedicChart is never used.
- */
-interface ChartPlanet {
-  id?: string; name: string; signName?: string; signSanskrit?: string; degree?: number; house?: number;
-  isRetrograde?: boolean; nakshatra?: string; pada?: number; dignity?: string;
-}
-interface ChartData {
-  ascendant: { signName?: string; signSanskrit?: string; degree?: number; nakshatra?: string };
-  planets: ChartPlanet[];
-}
-
-function parseChart(data: any): ChartData | null {
-  if (!data || !Array.isArray(data.planets) || !data.ascendant || !data.houses) return null;
-  const planets: ChartPlanet[] = data.planets.filter((p: any) => p && typeof p.name === 'string' && typeof p.signName === 'string');
-  if (planets.length < 7) return null;
-  return { ascendant: data.ascendant, planets };
-}
-
-const deg = (d?: number) => (typeof d === 'number' && Number.isFinite(d) ? `${Math.floor(d)}°${String(Math.round((d % 1) * 60)).padStart(2, '0')}′` : '–');
-
+/** Free Kundli tool: Swiss-Ephemeris backend only (see chartApi.ts). */
 export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
   const [p, setP] = useState<PersonInput>(emptyPerson('male'));
   const [errors, setErrors] = useState<string[]>([]);
@@ -39,33 +17,9 @@ export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
     setErrors(errs); setFailure(''); setChart(null);
     if (errs.length) return;
     setLoading(true);
-    try {
-      const data = await api.post<any>(API_ENDPOINTS.BIRTH_CHART.GENERATE, {
-        id: 'public-birth-chart',
-        fullName: p.name || 'Guest',
-        gender: p.gender,
-        birthDate: p.date,
-        birthTime: p.time,
-        birthPlace: p.place,
-        latitude: p.latitude,
-        longitude: p.longitude,
-        timezone: p.timezone,
-        focusAreas: [],
-        notes: '',
-        createdAt: new Date().toISOString(),
-        isPremium: false,
-        horoscopeSystem: 'vedic',
-      });
-      const parsed = parseChart(data);
-      if (!parsed) setFailure('The calculation service returned an incomplete chart. Please try again later. No estimated chart is shown.');
-      else setChart(parsed);
-    } catch (err) {
-      if (err instanceof ApiError && (err.status === 401 || err.status === 403)) {
-        setFailure('The chart service asked for a signed-in account. Please log in from the home page and open your Kundli dashboard.');
-      } else {
-        setFailure('The astrology calculation service is unreachable right now. Please try again later.');
-      }
-    } finally { setLoading(false); }
+    const res = await requestChart(p);
+    if ('error' in res) setFailure(res.error); else setChart(res.chart);
+    setLoading(false);
   };
 
   const moon = chart?.planets.find((x) => (x.id || x.name).toLowerCase() === 'moon');
@@ -73,7 +27,7 @@ export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
 
   return (
     <section aria-labelledby="tool-heading" className={cx('rounded-2xl border p-4 sm:p-6 mb-10', panel(theme))}>
-      <h2 id="tool-heading" className={cx('text-2xl font-serif font-bold mb-4', heading(theme))}>Generate your birth chart</h2>
+      <h2 id="tool-heading" className={cx('text-2xl font-serif font-bold mb-4', heading(theme))}>Enter your birth details</h2>
       <form onSubmit={submit} noValidate className="space-y-6">
         <BirthFields idPrefix="bc" legend="Birth details" value={p} onChange={setP} theme={theme} />
         {errors.length > 0 && (
@@ -81,7 +35,7 @@ export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
             {errors.map((er) => <li key={er}>{er}</li>)}
           </ul>
         )}
-        <button type="submit" disabled={loading} className={goldButton}>{loading ? 'Calculating…' : 'Generate birth chart'}</button>
+        <button type="submit" disabled={loading} className={goldButton}>{loading ? 'Calculating…' : 'Generate Kundli'}</button>
         <p className={cx('text-xs', muted(theme))}>
           Birth details are sent to our calculation server only to compute this chart. See the <a className="underline" href="/privacy-policy">Privacy Policy</a>.
           Place search uses OpenStreetMap Nominatim.
@@ -92,7 +46,7 @@ export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
 
       {chart && (
         <div className="mt-8" aria-live="polite">
-          <h3 className={cx('text-xl font-serif font-bold mb-3', heading(theme))}>Your Vedic birth chart</h3>
+          <h3 className={cx('text-xl font-serif font-bold mb-3', heading(theme))}>Your Janam Kundli</h3>
           <dl className="grid gap-3 sm:grid-cols-3 mb-6">
             {[
               ['Lagna (ascendant)', `${chart.ascendant.signName || '–'}${chart.ascendant.signSanskrit ? ` (${chart.ascendant.signSanskrit})` : ''} ${deg(chart.ascendant.degree)}`],
@@ -130,9 +84,34 @@ export const BirthChartTool: React.FC<{ theme: Theme }> = ({ theme }) => {
               </tbody>
             </table>
           </div>
+          {chart.dashas.length > 0 && (
+            <div className="mt-8">
+              <h3 className={cx('text-xl font-serif font-bold mb-3', heading(theme))}>Vimshottari dasha periods</h3>
+              <div className="overflow-x-auto">
+                <table className="w-full text-sm border-collapse">
+                  <caption className="sr-only">Vimshottari Mahadasha periods</caption>
+                  <thead><tr className={cx('text-left border-b', theme === 'dark' ? 'border-[#2A2A2E]' : 'border-gray-200')}>
+                    <th scope="col" className="py-2 pr-3">Mahadasha</th><th scope="col" className="py-2 pr-3">From</th><th scope="col" className="py-2">To</th>
+                  </tr></thead>
+                  <tbody>
+                    {chart.dashas.map((d) => {
+                      const now = new Date().toISOString().slice(0, 10);
+                      const current = d.startDate.slice(0, 10) <= now && now < d.endDate.slice(0, 10);
+                      return (
+                        <tr key={d.planet + d.startDate} className={cx('border-b', theme === 'dark' ? 'border-[#2A2A2E]' : 'border-gray-100', current && 'bg-[#C9A050]/10')}>
+                          <th scope="row" className="py-2 pr-3 text-left font-semibold">{d.planet}{d.sanskrit ? ` (${d.sanskrit})` : ''}{current ? ' – running now' : ''}</th>
+                          <td className="py-2 pr-3">{d.startDate.slice(0, 10)}</td><td className="py-2">{d.endDate.slice(0, 10)}</td>
+                        </tr>
+                      );
+                    })}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
           <p className={cx('text-sm mt-4', muted(theme))}>
             The table gives sidereal positions. To see how a chart is used, read <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching</a> or{' '}
-            <a className="underline text-[#C9A050]" href="/blogs">our astrology guides</a>.
+            <a className="underline text-[#C9A050]" href="/marriage-horoscope">the marriage horoscope</a>.
           </p>
         </div>
       )}

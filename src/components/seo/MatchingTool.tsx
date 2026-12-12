@@ -191,9 +191,7 @@ export const MatchingTool: React.FC<Props> = ({ mode, theme }) => {
                 ? <li>Ask a qualified astrologer to check cancellation conditions and any traditional remedies for the doshas shown.</li>
                 : <li>No uncancelled dosha was reported, but a full chart reading can still add useful context.</li>}
               <li>Treat this as one input alongside shared values, family circumstances and personal judgement.</li>
-              {mode === 'compatibility'
-                ? <li>See the full factor-by-factor table on <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a>.</li>
-                : <li>For a broader overview see <a className="underline text-[#C9A050]" href="/marriage-compatibility">marriage compatibility</a>.</li>}
+              <li>For timing and your own 7th house, see the <a className="underline text-[#C9A050]" href="/marriage-horoscope">marriage horoscope</a>, or read about <a className="underline text-[#C9A050]" href="/blogs/manglik-dosha">Manglik Dosha</a>.</li>
             </ul>
           </div>
         </div>

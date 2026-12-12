@@ -17,12 +17,12 @@ Quality rules: one search intent per article, answer in the first 100 words, use
 
 | # | Title | Primary intent / keyword | Status | Target tool links |
 |---|---|---|---|---|
-| 1 | Manglik Dosha Remedies for Marriage: Complete Vedic Astrology Guide | manglik dosha remedies | **Full draft written** – `content/blog/manglik-dosha-remedies-for-marriage-complete-vedic-astrology-guide.html`; needs review | /kundli-matching, /birth-chart, /marriage-compatibility |
-| 2 | Sade Sati 2027 Effects by Rashi: What Each Zodiac Sign Should Know | sade sati 2027 | **Full draft written** – `content/blog/sade-sati-2027-effects-by-rashi.html`; **Saturn ingress date must be confirmed with an ephemeris** | /birth-chart, /horoscope/*, /panjika |
+| 1 | Manglik Dosha Remedies for Marriage: Complete Vedic Astrology Guide | manglik dosha remedies | **Superseded.** The roadmap article `/blogs/manglik-dosha` ("Manglik Dosha: Meaning, How to Check & Remedies") now covers the same topic and is live in code (`src/seo/articles.ts`). Do **not** publish this older draft as a second page on the same topic (keyword cannibalisation); mine it for a later, narrower post on remedies only. | /kundli-matching, /free-kundli, /marriage-astrologer |
+| 2 | Sade Sati 2027 Effects by Rashi: What Each Zodiac Sign Should Know | sade sati 2027 | **Full draft written** – `content/blog/sade-sati-2027-effects-by-rashi.html`; **Saturn ingress dates (Meena 29 Mar 2025; Mesha 3 Jun 2027; back to Meena ~20 Oct 2027; Mesha again Feb 2028) were cross-checked against several published ephemeris summaries but must be confirmed with an ephemeris.** The roadmap's Sade Sati update (table, phases, remedies) is implemented in `src/seo/articles.ts` and appended to the existing article; this longer by-Rashi draft is optional | /free-kundli, /horoscope/*, /panjika |
 | 3 | How Does 36 Gun Milan Work in Kundli Matching? | how gun milan works | Brief | /kundli-matching |
-| 4 | What Is Ashtakoota Matching in Vedic Astrology? | ashtakoota matching | Brief | /kundli-matching, /marriage-compatibility |
-| 5 | How to Read Your Birth Chart: A Beginner's Guide | how to read birth chart | Brief | /birth-chart |
-| 6 | Marriage Compatibility in Vedic Astrology: Important Factors | marriage compatibility factors | Brief | /marriage-compatibility, /kundli-matching |
+| 4 | What Is Ashtakoota Matching in Vedic Astrology? | ashtakoota matching | Brief | /kundli-matching, /kundli-matching |
+| 5 | How to Read Your Birth Chart: A Beginner's Guide | how to read birth chart | Brief | /free-kundli |
+| 6 | Marriage Compatibility in Vedic Astrology: Important Factors | marriage compatibility factors | Brief | /kundli-matching, /kundli-matching |
 
 Suggested order after the two drafts clear review: 3 → 5 → 4 → 6 (3 and 5 target higher-volume, more informational queries and feed the two new tool pages directly).
 
@@ -32,28 +32,28 @@ Suggested order after the two drafts clear review: 3 → 5 → 4 → 6 (3 and 5 
 - **Intent:** informational – "how is the 36 point score calculated / what is a good score".
 - **Angle:** walk through one *worked example* using real values produced by the matching tool (take a real result, with the user's permission or a fictional couple verified in the tool – do not invent numbers).
 - **Outline:** What Gun Milan is → Moon sign/nakshatra as the inputs → table of the eight kootas with max points and what each tests → how points are summed → score bands and why they are a guide only → Nadi/Bhakoot dosha and cancellations → common mistakes (wrong birth time, wrong time zone) → FAQ.
-- **Internal links:** /kundli-matching (primary), /birth-chart, Manglik article.
+- **Internal links:** /kundli-matching (primary), /free-kundli, Manglik article.
 - **Length:** 1,300–1,800 words. **Schema:** Article + FAQ only if visible FAQs.
 
 ### 4. What Is Ashtakoota Matching in Vedic Astrology?
 - **Intent:** definitional/informational – "ashtakoota meaning".
 - **Angle:** the *history and logic* (Ashta = eight, Koota = factor) and regional differences (North/East Ashtakoota vs South Indian Dasha Koota / Porutham). Must be clearly distinct from #3 (that one is the calculation; this one is the concept and tradition).
 - **Outline:** Meaning and origin → the eight factors grouped by what they assess (mind, body, health/progeny, fortune) → how it differs from other systems → what astrologers examine in addition → limits of the method → FAQ.
-- **Internal links:** /kundli-matching, /marriage-compatibility, article #3.
+- **Internal links:** /kundli-matching, /kundli-matching, article #3.
 - **Length:** 1,200–1,600 words.
 
 ### 5. How to Read Your Birth Chart: A Beginner's Guide
 - **Intent:** informational how-to – "how to read kundli / birth chart".
-- **Angle:** a step-by-step reading order for a beginner using a chart generated on /birth-chart (annotated screenshot of a real result).
+- **Angle:** a step-by-step reading order for a beginner using a chart generated on /free-kundli (annotated screenshot of a real result).
 - **Outline:** Sidereal vs tropical → Lagna → Moon sign and nakshatra → the 12 houses in one table → planets in signs/houses → retrograde, Rahu/Ketu → dashas (introduce, link out) → what not to conclude from a chart → FAQ.
-- **Internal links:** /birth-chart (primary), /kundli-matching, daily horoscope pages.
+- **Internal links:** /free-kundli (primary), /kundli-matching, daily horoscope pages.
 - **Length:** 1,500–2,000 words.
 
 ### 6. Marriage Compatibility in Vedic Astrology: Important Factors
 - **Intent:** informational/commercial – "marriage compatibility astrology".
 - **Angle:** the factors *beyond* the 36 points – 7th house and lord, Venus/Jupiter, Navamsa, dashas, Manglik – and a realistic discussion of non-astrological compatibility.
 - **Outline:** Layers of compatibility → Ashtakoota (short, link to #3/#4) → 7th house → Venus and Jupiter → Navamsa (D9) → dashas and timing → doshas and cancellations → how to use astrology alongside conversation → FAQ.
-- **Internal links:** /marriage-compatibility (primary), /kundli-matching, Manglik article, /consultations.
+- **Internal links:** /kundli-matching (primary), /kundli-matching, Manglik article, /consultations.
 - **Length:** 1,400–1,900 words.
 
 ## Daily horoscope & Panjika content system
