@@ -1114,49 +1114,51 @@ export function LandingPage({
                     i18nKey="hero.title"
                     components={{
                       brand: (
-                        <span
-                          className="astro-hero-brand inline-block mt-1 sm:mt-2 font-extrabold whitespace-nowrap"
-                          style={{ fontFamily: "'Stardom', Georgia, serif" }}
-                        >
-                          <span className="inline-block">
-                            {"ASTRO".split("").map((char, index) => (
-                              <motion.span
-                                key={index}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6, delay: index * 0.08, ease: "easeOut" }}
-                                className={`brand-astro inline-block font-extrabold ${theme === 'dark' ? 'text-[#F3EFE6]' : 'text-[#0D0D0F]'}`}
-                                style={{
-                                  fontFamily: "'Stardom', Georgia, serif",
-                                  fontWeight: 800,
-                                  WebkitTextStroke: theme === 'dark' ? '0.025em #F3EFE6' : '0.03em #0D0D0F'
-                                }}
-                              >
-                                {char}
-                              </motion.span>
-                            ))}
+                        <>
+                          <span className="sr-only">Astro Junction – </span>
+                          <span
+                            aria-hidden="true"
+                            className="astro-hero-brand inline-flex mt-1 sm:mt-2 items-center justify-center lg:justify-start font-extrabold whitespace-nowrap"
+                            style={{ fontFamily: "'Stardom', Georgia, serif" }}
+                          >
+                            <span className="inline-block mr-[0.28em]">
+                              {"ASTRO".split("").map((char, index) => (
+                                <motion.span
+                                  key={index}
+                                  initial={{ opacity: 0, y: 20 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ duration: 0.6, delay: index * 0.08, ease: "easeOut" }}
+                                  className={`brand-astro inline-block font-extrabold ${theme === 'dark' ? 'text-[#F3EFE6]' : 'text-[#0D0D0F]'}`}
+                                  style={{
+                                    fontFamily: "'Stardom', Georgia, serif",
+                                    fontWeight: 800,
+                                    WebkitTextStroke: theme === 'dark' ? '0.025em #F3EFE6' : '0.03em #0D0D0F'
+                                  }}
+                                >
+                                  {char}
+                                </motion.span>
+                              ))}
+                            </span>
+                            <span className="inline-block">
+                              {"JUNCTION".split("").map((char, index) => (
+                                <motion.span
+                                  key={`v-${index}`}
+                                  initial={{ opacity: 0, y: 20 }}
+                                  animate={{ opacity: 1, y: 0 }}
+                                  transition={{ duration: 0.6, delay: (index + 5) * 0.08, ease: "easeOut" }}
+                                  className={`brand-junction inline-block font-extrabold ${theme === 'dark' ? 'text-[#C9A050]' : 'text-[#8C6218]'}`}
+                                  style={{
+                                    fontFamily: "'Stardom', Georgia, serif",
+                                    fontWeight: 800,
+                                    WebkitTextStroke: theme === 'dark' ? '0.025em #C9A050' : '0.025em #8C6218'
+                                  }}
+                                >
+                                  {char}
+                                </motion.span>
+                              ))}
+                            </span>
                           </span>
-                          {' '}
-                          <span className="inline-block">
-                            {"JUNCTION".split("").map((char, index) => (
-                              <motion.span
-                                key={`v-${index}`}
-                                initial={{ opacity: 0, y: 20 }}
-                                animate={{ opacity: 1, y: 0 }}
-                                transition={{ duration: 0.6, delay: (index + 5) * 0.08, ease: "easeOut" }}
-                                className={`brand-junction inline-block font-extrabold ${theme === 'dark' ? 'text-[#C9A050]' : 'text-[#8C6218]'}`}
-                                style={{
-                                  fontFamily: "'Stardom', Georgia, serif",
-                                  fontWeight: 800,
-                                  WebkitTextStroke: theme === 'dark' ? '0.025em #C9A050' : '0.025em #8C6218'
-                                }}
-                              >
-                                {char}
-                              </motion.span>
-                            ))}
-                          </span>
-                          <span className="sr-only"> – </span>
-                        </span>
+                        </>
                       ),
                       br: <br className="block my-0.5 sm:my-1" />,
                     }}

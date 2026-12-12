@@ -14,7 +14,16 @@
 import type { TextSection } from './content';
 
 export const SADE_SATI_SLUG = 'navigating-saturn-return-shani-sade-sati-ancient-vedic-wisdom-for-karma-and-transformation';
+export const SADE_SATI_ALIASES = [
+  SADE_SATI_SLUG,
+  'navigating-saturn-return-shani-sade-sati-ancient-vedic-wisdom-for-karma-transformation',
+];
 export const SADE_SATI_PATH = `/blogs/${SADE_SATI_SLUG}`;
+
+export function isSadeSatiSlug(slug?: string | number | null): boolean {
+  if (typeof slug !== 'string') return false;
+  return SADE_SATI_ALIASES.includes(slug.trim().toLowerCase());
+}
 
 export const SADE_SATI_SEO = {
   title: 'Shani Sade Sati: Effects, 3 Phases & Remedies (2026–27)',

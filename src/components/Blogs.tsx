@@ -31,6 +31,9 @@ import {
 import { blogApi, BlogPost, Category, Subcategory, getBlogImageUrl } from '../services/blogApi';
 import { formatDate, formatNumber, localizeDigitsInHtml, localizeDigitsInText } from '../i18n';
 import { SEO } from './SEO';
+import { SADE_SATI_PATH, SADE_SATI_SEO, isSadeSatiSlug } from '../seo/sadeSati';
+import { SadeSatiExtras } from './seo/SadeSatiExtras';
+import { absoluteAsset, breadcrumbLd, canonicalUrl, ORGANIZATION_ID } from '../seo/site';
 
 // Re-export type
 export type { BlogPost };
@@ -343,6 +346,8 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(initialBlog);
   const [copied, setCopied] = useState(false);
   const [translatingDetail, setTranslatingDetail] = useState(false);
+  const prevSelectedRef = useRef<BlogPost | null>(initialBlog);
+  const isDirectArticleUrl = typeof window !== 'undefined' && /^\/blogs\/[^/]+/.test(window.location.pathname);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -375,16 +380,15 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'smooth' });
     if (selectedBlog) {
-      const slug = selectedBlog.slug || selectedBlog.id;
-      const targetPath = `/blogs/${slug}`;
+      const rawSlug = selectedBlog.slug || selectedBlog.id;
+      const targetPath = isSadeSatiSlug(rawSlug) ? SADE_SATI_PATH : `/blogs/${rawSlug}`;
       if (window.location.pathname !== targetPath) {
-        window.history.pushState({ blogSlug: slug }, '', targetPath);
+        window.history.pushState({ blogSlug: rawSlug }, '', targetPath);
       }
-    } else {
-      if (window.location.pathname.startsWith('/blogs/')) {
-        window.history.pushState({}, '', '/blogs');
-      }
+    } else if (prevSelectedRef.current && window.location.pathname.startsWith('/blogs/')) {
+      window.history.pushState({}, '', '/blogs');
     }
+    prevSelectedRef.current = selectedBlog;
   }, [selectedBlog]);
 
   useEffect(() => {
@@ -393,7 +397,12 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
       if (path.startsWith('/blogs/')) {
         const slug = decodeURIComponent(path.replace(/^\/blogs\/?/, '').split('/')[0].split('?')[0]);
         if (slug) {
-          const found = blogs.find((b: any) => b.slug === slug || String(b.id) === slug);
+          const norm = slug.trim().toLowerCase();
+          const found = blogs.find((b: any) =>
+            (b.slug && b.slug.trim().toLowerCase() === norm)
+            || (isSadeSatiSlug(norm) && isSadeSatiSlug(b.slug))
+            || String(b.id) === slug,
+          );
           if (found) {
             setSelectedBlog(found);
             return;
@@ -431,11 +440,17 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           }
 
           if (slugParam && !initialBlog) {
-            const found = finalBlogs.find((b: any) => b.slug === slugParam || String(b.id) === slugParam);
+            const normParam = slugParam.trim().toLowerCase();
+            const found = finalBlogs.find((b: any) =>
+              (b.slug && b.slug.trim().toLowerCase() === normParam)
+              || (isSadeSatiSlug(normParam) && isSadeSatiSlug(b.slug))
+              || String(b.id) === slugParam,
+            );
             if (found) {
               if (currentLang !== 'en') {
                 try {
-                  const detailed = await blogApi.getBlogBySlug(slugParam, currentLang);
+                  const lookupSlug = found.slug || slugParam;
+                  const detailed = await blogApi.getBlogBySlug(String(lookupSlug), currentLang);
                   if (detailed && detailed.title) {
                     setSelectedBlog(detailed);
                     return;
@@ -554,35 +569,50 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   }, [selectedBlog, currentLang, t]);
 
   if (selectedBlog) {
-    const blogDescription = stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
+    const isSadeSati = isSadeSatiSlug(selectedBlog.slug)
+      || (typeof window !== 'undefined' && isSadeSatiSlug(window.location.pathname.replace(/^\/blogs\/|\/+$/g, '')));
+    const displayTitle = isSadeSati ? SADE_SATI_SEO.h1 : selectedBlog.title;
+    const articlePath = isSadeSati ? SADE_SATI_PATH : `/blogs/${selectedBlog.slug || selectedBlog.id}`;
+    const blogDescription = isSadeSati
+      ? SADE_SATI_SEO.description
+      : stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
     return (
       <div className={`min-h-[calc(100vh-5rem)] w-full pb-24 transition-colors ${isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
         }`}>
         <SEO
-          title={`${selectedBlog.title} • ASTROJUNCTION`}
+          title={isSadeSati ? SADE_SATI_SEO.title : `${selectedBlog.title} • ASTROJUNCTION`}
           description={blogDescription}
+          canonical={canonicalUrl(articlePath)}
           keywords={Array.isArray(selectedBlog.tags) && selectedBlog.tags.length ? selectedBlog.tags : [selectedBlog.category || 'Vedic Astrology']}
           ogImage={selectedBlog.image_url || '/blog_1.webp'}
           ogType="article"
           jsonLd={{
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": selectedBlog.title,
-            "description": blogDescription,
-            "image": selectedBlog.image_url ? [selectedBlog.image_url] : [],
-            "datePublished": selectedBlog.created_at || new Date().toISOString(),
-            "author": {
-              "@type": "Organization",
-              "name": "ASTROJUNCTION Vedic Scholars"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "ASTROJUNCTION",
-              "logo": {
-                "@type": "ImageObject",
-                "url": typeof window !== 'undefined' ? `${window.location.origin}/jyotishveda_logo_standard.png` : '/jyotishveda_logo_standard.png'
-              }
-            }
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'BlogPosting',
+                mainEntityOfPage: canonicalUrl(articlePath),
+                headline: displayTitle,
+                description: blogDescription,
+                image: selectedBlog.image_url ? [absoluteAsset(getBlogImageUrl(selectedBlog.image_url))] : [],
+                datePublished: selectedBlog.created_at || undefined,
+                dateModified: selectedBlog.updated_at || selectedBlog.created_at || undefined,
+                author: selectedBlog.author
+                  ? { '@type': 'Person', name: selectedBlog.author }
+                  : { '@type': 'Organization', name: 'Astro Junction' },
+                publisher: {
+                  '@type': 'Organization',
+                  '@id': ORGANIZATION_ID,
+                  name: 'Astro Junction',
+                  logo: { '@type': 'ImageObject', url: absoluteAsset('/jyotishveda_logo_standard.png') },
+                },
+              },
+              (({ '@context': _c, ...rest }) => rest)(breadcrumbLd([
+                { name: 'Home', path: '/' },
+                { name: 'Blog', path: '/blogs' },
+                { name: displayTitle, path: articlePath },
+              ])),
+            ],
           }}
         />
         <article className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 pt-4 sm:pt-6">
@@ -642,7 +672,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
 
             <h1 className={`text-2xl sm:text-3xl md:text-[32px] lg:text-[34px] font-serif font-bold leading-snug mb-4 sm:mb-5 ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'
               }`}>
-              {localizeDigitsInText(selectedBlog.title, currentLang)}
+              {isSadeSati ? displayTitle : localizeDigitsInText(selectedBlog.title, currentLang)}
             </h1>
 
             <div className={`flex items-center justify-between py-4 border-y flex-wrap gap-4 ${isDark ? 'border-[#2A2A2E]' : 'border-[#E5E1D8]'
@@ -725,11 +755,14 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
               </div>
             </div>
           ) : (
-            <div
-              className={`article-content prose max-w-none space-y-6 leading-relaxed text-base sm:text-lg font-sans transition-colors ${isDark ? 'prose-invert text-[#E5E1D8]' : 'text-gray-900'
-                }`}
-              dangerouslySetInnerHTML={{ __html: localizeDigitsInHtml(selectedBlog.content, currentLang) }}
-            />
+            <>
+              <div
+                className={`article-content prose max-w-none space-y-6 leading-relaxed text-base sm:text-lg font-sans transition-colors ${isDark ? 'prose-invert text-[#E5E1D8]' : 'text-gray-900'
+                  }`}
+                dangerouslySetInnerHTML={{ __html: localizeDigitsInHtml(selectedBlog.content, currentLang) }}
+              />
+              {isSadeSati && <SadeSatiExtras isDark={isDark} />}
+            </>
           )}
 
           <div className={`my-12 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${isDark
@@ -889,12 +922,24 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
     );
   }
 
+  if (loading && isDirectArticleUrl) {
+    return (
+      <div className={`min-h-[calc(100vh-5rem)] w-full flex flex-col items-center justify-center py-24 ${
+        isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
+      }`}>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#C9A050] mb-3" />
+        <p className={`text-sm ${isDark ? 'text-[#9E9A90]' : 'text-gray-600'}`}>{t('blogs.loading', 'Loading article…')}</p>
+      </div>
+    );
+  }
+
   return (
     <div className={`min-h-[calc(100vh-5rem)] w-full pb-32 transition-colors ${isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
       }`}>
       <SEO
-        title="Vedic Astrology Blogs, Articles & Ancient Wisdom • ASTROJUNCTION"
-        description="Explore curated articles on planetary transits, zodiac compatibility, Vedic rituals, gemstones, and spiritual growth."
+        useRegistry
+        title="Vedic Astrology Blog & Guides | Astro Junction"
+        description="Read in-depth Vedic astrology guides on Kundli matching, Gun Milan, Manglik dosha, Sade Sati, birth charts and marriage compatibility from Astro Junction."
         keywords={["astrology blog", "vedic articles", "zodiac signs blog", "planetary transits", "vedic wisdom"]}
         ogImage="/blog_1.webp"
         ogType="website"
