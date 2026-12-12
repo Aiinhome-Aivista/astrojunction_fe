@@ -1,7 +1,8 @@
 import React, { useEffect, useState } from 'react';
 import { api } from '../../services/api';
 import { API_ENDPOINTS } from '../../config/api_config';
-import { PANJIKA_TERMS } from '../../seo/content';
+import { PANJIKA_PAGE, PANJIKA_TERMS } from '../../seo/content';
+import PanjikaCalendarView from '../PanjikaCalendarView';
 import { formatLongDate, isValidPanjikaDate } from '../../seo/routes';
 import { Breadcrumbs, cx, ConsultCta, Disclaimer, heading, inputCls, muted, panel, Theme } from './ui';
 
@@ -52,7 +53,7 @@ const addDays = (iso: string, n: number) => new Date(new Date(`${iso}T00:00:00Z`
 
 type State = { status: 'loading' } | { status: 'error' } | { status: 'ok'; data: any };
 
-export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (ok: boolean) => void }> = ({ date, theme, onStatus }) => {
+export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (ok: boolean) => void; isToday?: boolean }> = ({ date, theme, onStatus, isToday = false }) => {
   const [cityName, setCityName] = useState<string>(() => {
     try { return localStorage.getItem('aj_panjika_city') || 'Kolkata'; } catch { return 'Kolkata'; }
   });
@@ -87,8 +88,11 @@ export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (
 
   return (
     <article>
-      <Breadcrumbs theme={theme} crumbs={[{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }, { name: long, path: `/panjika/${date}` }]} />
-      <h1 className={cx('text-3xl sm:text-4xl font-serif font-bold mb-2', heading(theme))}>Panjika for {long}</h1>
+      <Breadcrumbs theme={theme} crumbs={isToday ? [{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }] : [{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }, { name: long, path: `/panjika/${date}` }]} />
+      <h1 className={cx('text-3xl sm:text-4xl font-serif font-bold mb-2', heading(theme))}>
+        {isToday ? <>{PANJIKA_PAGE.h1} – <time dateTime={date}>{long}</time></> : <>Panjika for {long}</>}
+      </h1>
+      {isToday && <p className={cx('mb-3 leading-relaxed max-w-3xl', muted(theme))}>{PANJIKA_PAGE.intro}</p>}
       <p className={cx('mb-4', muted(theme))}>Tithi, Nakshatra, sunrise, sunset and auspicious timings for <time dateTime={date}>{long}</time>, calculated for the selected city.</p>
 
       <div className="flex flex-wrap items-end gap-4 mb-6">
@@ -99,10 +103,10 @@ export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (
             {CITIES.map((c) => <option key={c.name} value={c.name}>{c.name}</option>)}
           </select>
         </div>
-        <nav aria-label="Adjacent days" className="flex gap-3 text-sm">
+        {!isToday && <nav aria-label="Adjacent days" className="flex gap-3 text-sm">
           {isValidPanjikaDate(prev) && <a className="underline text-[#C9A050]" href={`/panjika/${prev}`}>← {formatLongDate(prev)}</a>}
           {isValidPanjikaDate(next) && <a className="underline text-[#C9A050]" href={`/panjika/${next}`}>{formatLongDate(next)} →</a>}
-        </nav>
+        </nav>}
       </div>
 
       <section aria-labelledby="pj-data" className={cx('rounded-2xl border p-5 mb-8', panel(theme))}>
@@ -110,8 +114,7 @@ export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (
         {state.status === 'loading' && <p role="status" className={muted(theme)}>Loading Panjika…</p>}
         {state.status === 'error' && (
           <p role="status" className={muted(theme)}>
-            The Panjika for this date could not be calculated right now, so none is shown. Please try again later or open the{' '}
-            <a className="underline text-[#C9A050]" href="/panjika">Panjika calendar</a>.
+            The Panjika for this date could not be calculated right now, so none is shown. Please try again later or use the Panjika calendar below.
           </p>
         )}
         {d && (
@@ -125,9 +128,9 @@ export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (
             </dl>
             {derived && (
               <div className="mt-5">
-                <h3 className={cx('text-lg font-semibold mb-2', heading(theme))}>Auspicious and inauspicious timings</h3>
+                <h3 className={cx('text-lg font-semibold mb-2', heading(theme))}>Shubh Muhurat and inauspicious timings</h3>
                 <ul className={cx('space-y-1', muted(theme))}>
-                  <li><strong>Abhijit Muhurat (auspicious):</strong> {derived.abhijit}</li>
+                  <li><strong>Shubh Muhurat – Abhijit Muhurat:</strong> {derived.abhijit}</li>
                   <li><strong>Rahu Kaal (traditionally avoided):</strong> {derived.rahu}</li>
                 </ul>
                 <p className={cx('text-xs mt-2', muted(theme))}>Rahu Kaal and Abhijit Muhurat are derived from the sunrise and sunset above using the standard weekday formula.</p>
@@ -141,6 +144,12 @@ export const PanjikaDayPage: React.FC<{ date: string; theme: Theme; onStatus?: (
             )}
           </>
         )}
+      </section>
+
+      <section className="mb-8" aria-labelledby="pj-cal">
+        <h2 id="pj-cal" className={cx('text-2xl font-serif font-bold mb-3', heading(theme))}>Panjika calendar – other dates</h2>
+        <p className={cx('mb-4 text-sm', muted(theme))}>Open any day in the calendar to see its full Panjika, festivals and Bengali and Hindu calendar dates.</p>
+        <PanjikaCalendarView theme={theme} />
       </section>
 
       <section className="mb-8">

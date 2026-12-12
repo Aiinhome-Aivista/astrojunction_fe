@@ -5,22 +5,29 @@
  * internal links. All values come from src/seo/content.ts.
  */
 import {
-  breadcrumbLd, canonicalUrl, faqLd, organizationLd, softwareAppLd, webPageLd, websiteLd,
+  ORGANIZATION_ID, breadcrumbLd, canonicalUrl, faqLd, organizationLd, softwareAppLd, webPageLd, websiteLd,
   type Crumb, type FaqItem,
 } from './site';
 import {
-  FAQ_ITEMS_EN, HOME, PANJIKA_TERMS, TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath,
-  type TextSection, type ToolPageContent,
+  ABOUT_APPROACH, ABOUT_EN, FAQ_ITEMS_EN, HOME, PANJIKA_PAGE, PANJIKA_TERMS, TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath,
+  type TextSection, type TextTable, type ToolPageContent,
 } from './content';
-import { resolveRoute, type RouteMeta } from './routes';
+import { formatLongDate, resolveRoute, type RouteMeta } from './routes';
+import { SADE_SATI_PATH, SADE_SATI_SECTIONS, SADE_SATI_SEO } from './sadeSati';
 
 export function esc(s: string): string {
   return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
 
+export function tableHtml(t: TextTable): string {
+  return `<table><caption>${esc(t.caption)}</caption><thead><tr>${t.headers.map((h) => `<th scope="col">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows
+    .map((r) => `<tr>${r.map((c, i) => (i === 0 ? `<th scope="row">${esc(c)}</th>` : `<td>${esc(c)}</td>`)).join('')}</tr>`).join('')}</tbody></table>`;
+}
+
 function sectionHtml(s: TextSection): string {
   let out = `<section><h2>${esc(s.h2)}</h2>`;
   (s.paragraphs || []).forEach((p) => { out += `<p>${esc(p)}</p>`; });
+  if (s.table) out += tableHtml(s.table);
   if (s.items) out += `<ul>${s.items.map((i) => `<li>${esc(i)}</li>`).join('')}</ul>`;
   (s.subsections || []).forEach((sub) => {
     out += `<h3>${esc(sub.h3)}</h3>` + sub.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('');
@@ -90,11 +97,42 @@ function panjikaDateHtml(meta: RouteMeta): string {
     + `<section><h2>Panjika terms explained</h2><dl>${PANJIKA_TERMS.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.text)}</dd>`).join('')}</dl></section>`;
 }
 
-/** Body markup for a route, or '' when the route has no static body. */
-export function staticBodyFor(path: string): string {
+function aboutHtml(): string {
+  const a = ABOUT_EN;
+  return `<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">About Us</li></ol></nav><h1>${esc(a.title)}</h1>`
+    + `<p>${esc(a.p1)}</p><p>Visit the <a href="/">Astro Junction</a> homepage to try our free Kundli matching, birth chart and daily horoscope tools.</p><p>${esc(a.p2)}</p>`
+    + `<section><h2>${esc(ABOUT_APPROACH.h2)}</h2>${ABOUT_APPROACH.paragraphs.map((p) => `<p>${esc(p)}</p>`).join('')}<p><a href="${ABOUT_APPROACH.ctaPath}">${esc(ABOUT_APPROACH.ctaText)}</a></p></section>`
+    + `<section><h2>${esc(a.missionTitle)}</h2><p>${esc(a.missionP1)}</p><p>${esc(a.missionP2)}</p><ul>${a.bullets.map((b) => `<li><strong>${esc(b.bold)}</strong>${esc(b.text)}</li>`).join('')}</ul></section>`
+    + `<section><h2>${esc(a.visionTitle)}</h2><p>${esc(a.visionText)}</p></section>`;
+}
+
+/** H1 for /panjika: "Today's Panjika – <date>" when the date is known (per-request), plain otherwise (build time). */
+export function panjikaTodayH1(today?: string): string {
+  return today ? `${PANJIKA_PAGE.h1} – ${formatLongDate(today)}` : PANJIKA_PAGE.h1;
+}
+
+function panjikaHtml(today?: string): string {
+  return `<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Panjika</li></ol></nav><h1>${esc(panjikaTodayH1(today))}</h1>`
+    + `<p>${esc(PANJIKA_PAGE.intro)}</p>`
+    + `<p>Tithi, Nakshatra, Yoga, Karana, sunrise, sunset, Shubh Muhurat (Abhijit) and Rahu Kaal are calculated for your selected city by our ephemeris service and shown only when available.</p>`
+    + `<section><h2>Panjika terms explained</h2><dl>${PANJIKA_TERMS.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.text)}</dd>`).join('')}</dl></section>`;
+}
+
+function sadeSatiHtml(): string {
+  return `<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li><a href="/blogs">Blog</a></li><li aria-current="page">${esc(SADE_SATI_SEO.h1)}</li></ol></nav>`
+    + `<h1>${esc(SADE_SATI_SEO.h1)}</h1><p>${esc(SADE_SATI_SEO.description)}</p>`
+    + SADE_SATI_SECTIONS.map(sectionHtml).join('')
+    + `<section><h2>Get personal guidance</h2><p>If Sade Sati coincides with a marriage, career or property decision, <a href="/consultations">book a consultation with an Astro Junction astrologer</a>, check compatibility with <a href="/kundli-matching">free Kundli matching</a>, or find your Moon sign with a <a href="/birth-chart">free birth chart</a>.</p></section>`;
+}
+
+/** Body markup for a route, or '' when the route has no static body. `ctx.today` (IST) dates the /panjika H1. */
+export function staticBodyFor(path: string, ctx: { today?: string } = {}): string {
   const meta = resolveRoute(path);
   if (!meta) return '';
   if (meta.path === '/') return homeHtml();
+  if (meta.path === '/about-us') return aboutHtml();
+  if (meta.path === '/panjika') return panjikaHtml(ctx.today);
+  if (meta.path === SADE_SATI_PATH) return sadeSatiHtml();
   const tool = TOOL_PAGES.find((t) => t.path === meta.path);
   if (tool) return toolHtml(tool);
   if (meta.path === '/faq') return faqPageHtml();
@@ -131,7 +169,9 @@ export function jsonLdFor(path: string): Record<string, any> | undefined {
   if (/^\/panjika\/\d{4}-\d{2}-\d{2}$/.test(meta.path)) {
     return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }, { name: meta.h1, path: meta.path }])]);
   }
-  if (meta.path === '/about-us') return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'About Us', path: '/about-us' }])]);
+  if (meta.path === '/about-us') return graph([{ ...page, '@type': 'AboutPage', about: { '@id': ORGANIZATION_ID } }, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'About Us', path: '/about-us' }])]);
+  if (meta.path === '/panjika') return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }])]);
+  if (meta.path === SADE_SATI_PATH) return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blogs' }, { name: SADE_SATI_SEO.h1, path: SADE_SATI_PATH }])]);
   return graph([page]);
 }
 

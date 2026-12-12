@@ -5,8 +5,9 @@
  */
 import { canonicalUrl, normalizePath } from './site';
 import {
-  HOME, FAQ_PAGE, TOOL_PAGES, ZODIAC_PROFILES, zodiacPath, zodiacFromSlug,
+  HOME, FAQ_PAGE, PANJIKA_PAGE, TOOL_PAGES, ZODIAC_PROFILES, zodiacPath, zodiacFromSlug,
 } from './content';
+import { SADE_SATI_SEO, SADE_SATI_SLUG } from './sadeSati';
 
 export interface RouteMeta {
   path: string;
@@ -33,8 +34,8 @@ const STATIC: RouteMeta[] = [
   },
   {
     path: '/about-us',
-    title: `About Astro Junction – Vedic Astrology Platform • ${BRAND}`,
-    description: "Learn how Astro Junction combines classical Vedic Jyotish with Swiss Ephemeris calculations to provide Kundli matching, horoscopes and consultations.",
+    title: 'About Us – Our Astrologers & Vedic Approach | Astro Junction',
+    description: 'Meet the astrologers behind Astro Junction, our Vedic approach and how we help you with marriage, career and life decisions. Book a consultation.',
     h1: 'About Astro Junction',
     indexable: true, changefreq: 'monthly', priority: '0.6', lastmod: '2026-12-12',
   },
@@ -63,9 +64,8 @@ const STATIC: RouteMeta[] = [
     h1: 'Vedic Astrology Blog & Guides', indexable: true, changefreq: 'daily', priority: '0.8',
   },
   {
-    path: '/panjika', title: 'Vedic Panjika & Hindu Calendar – Tithi, Festivals | Astro Junction',
-    description: 'Browse the Vedic Panjika calendar with Tithi, Nakshatra, festivals and auspicious dates, or open the Panjika for any specific day.',
-    h1: 'Vedic Panjika & Hindu Calendar', indexable: true, changefreq: 'daily', priority: '0.7',
+    path: PANJIKA_PAGE.path, title: PANJIKA_PAGE.title, description: PANJIKA_PAGE.description, h1: PANJIKA_PAGE.h1,
+    indexable: true, changefreq: 'daily', priority: '0.8',
   },
 ];
 
@@ -83,17 +83,17 @@ const HOROSCOPE_ROUTES: RouteMeta[] = ZODIAC_PROFILES.map((z) => ({
 }));
 
 /** Known blog articles (slugs also come from the backend at run time). */
-export const KNOWN_BLOG_SLUGS: { slug: string; title: string; description: string }[] = [
+export const KNOWN_BLOG_SLUGS: { slug: string; title: string; description: string; seoTitle?: string; h1?: string; lastmod?: string }[] = [
   { slug: 'the-power-of-raj-yogas-how-kendra-and-trikona-conjunctions-unlock-high-status', title: 'The Power of Raj Yogas: How Kendra & Trikona Conjunctions Unlock High Status', description: 'In classical Jyotish Shastra, a Raj Yoga is a celestial combination of supreme auspiciousness that bestows high status, wealth, and spiritual growth.' },
-  { slug: 'navigating-saturn-return-shani-sade-sati-ancient-vedic-wisdom-for-karma-and-transformation', title: 'Navigating Saturn Return (Shani Sade Sati): Ancient Vedic Wisdom', description: 'Understanding the power of Saturn in Vedic Astrology. Saturn (Shani Dev) is revered as cosmic taskmaster and dispenser of justice.' },
+  { slug: SADE_SATI_SLUG, title: 'Navigating Saturn Return (Shani Sade Sati): Ancient Vedic Wisdom', seoTitle: SADE_SATI_SEO.title, h1: SADE_SATI_SEO.h1, description: SADE_SATI_SEO.description, lastmod: SADE_SATI_SEO.lastmod },
   { slug: 'the-power-of-raj-yogas-unlocking-wealth-and-prosperity-in-vedic-astrology', title: 'The Power of Raj Yogas: Unlocking Wealth and Prosperity in Vedic Astrology', description: 'Understanding Raj Yogas in your birth chart. In classical Vedic Astrology, Raj Yoga brings financial prosperity and leadership.' },
   { slug: 'vedic-numerology-and-life-path-numbers-decoding-soul-contracts-through-sacred-vibration', title: 'Vedic Numerology & Life Path Numbers: Decoding Soul Contracts', description: 'The sacred vibration of numbers in Vedic Numerology (Anka Vidya). Numbers reflect planetary rulerships.' },
   { slug: 'vedic-kundli-milan-and-36-guna-ashta-koota-compatibility-guide', title: 'Vedic Kundli Milan & 36 Guna Ashta Koota Compatibility Guide', description: 'Comprehensive guide to Vedic marriage compatibility, 36 Guna Milan, and Ashta Koota analysis for lasting harmony.' },
 ];
 
 const BLOG_ROUTES: RouteMeta[] = KNOWN_BLOG_SLUGS.map((b) => ({
-  path: `/blogs/${b.slug}`, title: `${b.title} • ${BRAND}`, description: b.description, h1: b.title,
-  indexable: true, changefreq: 'weekly', priority: '0.7', ogType: 'article',
+  path: `/blogs/${b.slug}`, title: b.seoTitle || `${b.title} • ${BRAND}`, description: b.description, h1: b.h1 || b.title,
+  indexable: true, changefreq: 'weekly', priority: '0.7', ogType: 'article', lastmod: b.lastmod,
 }));
 
 export const STATIC_ROUTES: RouteMeta[] = [...STATIC, ...TOOL_ROUTES, ...HOROSCOPE_ROUTES, ...BLOG_ROUTES];
@@ -109,6 +109,11 @@ export function isValidPanjikaDate(s: string): boolean {
   const d = new Date(`${s}T00:00:00Z`);
   if (Number.isNaN(d.getTime()) || d.toISOString().slice(0, 10) !== s) return false;
   return s >= PANJIKA_MIN_DATE && s <= PANJIKA_MAX_DATE;
+}
+
+/** Today's date (YYYY-MM-DD) in India Standard Time, the reference date for /panjika. */
+export function todayIST(now: Date = new Date()): string {
+  return new Date(now.getTime() + 330 * 60000).toISOString().slice(0, 10);
 }
 
 export function formatLongDate(iso: string): string {

@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
-import { FAQ_ITEMS_EN } from '../seo/content';
+import { ABOUT_APPROACH, ABOUT_EN, FAQ_ITEMS_EN } from '../seo/content';
 
 export type LegalPageView = 'about-us' | 'faq' | 'privacy-policy' | 'cookie-policy' | 'terms-and-conditions';
 
@@ -34,22 +34,7 @@ const ABOUT_CONTENT: Record<string, {
   visionTitle: string;
   visionText: string;
 }> = {
-  en: {
-    title: 'About AstroJunction',
-    p1: "Welcome to AstroJunction, your trusted partner in deciphering celestial wisdom and navigating life's transformative milestones. We are more than just an astrology website — we are a dedicated platform bridging ancient Vedic Jyotish shastra with state-of-the-art astronomical computations. At AstroJunction, we believe that understanding your celestial blueprint should empower you with clarity, purpose, growth, and inner peace.",
-    p2: 'With our easy-to-use platform, tailored planetary recommendations, and transparent calculations, we aim to make the journey of self-discovery seamless, reliable, and deeply rewarding. Whether you are seeking daily Panchang timings, in-depth Janma Kundli divisional charts, 36-Gunas matchmaking, or long-term destiny roadmaps — AstroJunction is here to support you every step of the way.',
-    missionTitle: 'Our Mission',
-    missionP1: 'At AstroJunction, our mission is to redefine the way seekers approach Vedic astrology by eliminating superstition and prioritizing authentic, mathematical precision. We aspire to go beyond generic horoscopes by fostering an intuitive environment where timeless Vedic wisdom meets modern analytical clarity. Our focus is on creating lasting value for our users, transforming astrological consultation into a journey of conscious decision-making.',
-    missionP2: 'We are committed to delivering:',
-    bullets: [
-      { bold: 'Swiss Ephemeris Precision:', text: ' Sub-arcsecond astronomical calculations aligned with NASA Jet Propulsion Laboratory standards and verified sidereal ayanamshas.' },
-      { bold: 'Authentic Canonical Jyotish:', text: ' Faithful adherence to Brihat Parashara Hora Shastra, Jaimini Sutras, KP System, and classical Panchang algorithms.' },
-      { bold: 'Comprehensive Kundli & Milestones:', text: ' In-depth divisional charts (D1 to D60), Vimshottari Mahadasha forecasting, and 25-Year Vedic Destiny Roadmaps.' },
-      { bold: 'Privacy & Ethical Integrity:', text: ' 100% zero data monetization, strict confidential encryption, and ethical advisory practices without fear-mongering.' }
-    ],
-    visionTitle: 'Our Vision',
-    visionText: 'We envision a world where ancient Eastern astronomy and Western computational rigor work harmoniously. Every human deserves effortless access to their authentic stellar blueprint with complete transparency, verified planetary positions, and practical Vedic remedies.'
-  },
+  en: ABOUT_EN,
   bn: {
     title: 'অ্যাস্ট্রোজংশন সম্পর্কে',
     p1: 'অ্যাস্ট্রোজংশন (AstroJunction)-এ আপনাকে স্বাগতম — মহাজাগতিক প্রজ্ঞা অনুধাবন এবং জীবনের গুরুত্বপূর্ণ সন্ধিক্ষণে সঠিক দিশা পাওয়ার ক্ষেত্রে আপনার বিশ্বস্ত সঙ্গী। আমরা কেবল একটি সাধারণ জ্যোতিষ পোর্টাল নই; আমরা প্রাচীন বৈদিক জ্যোতিষ শাস্ত্র ও আধুনিক মহাকাশীয় গণনার এক অনন্য সমন্বয়। আমরা বিশ্বাস করি, আপনার জন্মকালীন গ্রহসংস্থান আপনাকে স্পষ্টতা, আত্মবিশ্বাস এবং মানসিক প্রশান্তি প্রদানে সাহায্য করবে।',
@@ -123,7 +108,7 @@ const FAQS_CONTENT: Record<string, {
 }> = {
   en: {
     title: 'Frequently Asked Questions',
-    subtitle: 'Find clear answers to common questions about our calculations, Kundli accuracy, matchmaking, and account security.',
+    subtitle: 'Find clear answers to common questions about Astro Junction: how consultations work, Kundli accuracy, matchmaking, payments, refunds and privacy.',
     // Single source of truth shared with the FAQPage JSON-LD (src/seo/content.ts)
     items: FAQ_ITEMS_EN
   },
@@ -602,6 +587,20 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
               {about.p2}
             </p>
 
+            {activeLang === 'en' && (
+              <section aria-labelledby="about-approach">
+                <h2 id="about-approach" className={`text-2xl font-serif font-bold pt-4 mb-2 ${isLight ? 'text-[#1E1B15]' : 'text-[#FAF5E8]'}`}>
+                  {ABOUT_APPROACH.h2}
+                </h2>
+                {ABOUT_APPROACH.paragraphs.map((p) => (
+                  <p key={p.slice(0, 32)} className={`text-sm sm:text-base leading-relaxed mb-4 ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>{p}</p>
+                ))}
+                <a href={ABOUT_APPROACH.ctaPath} className="inline-flex min-h-[44px] items-center px-5 rounded-full bg-[#C9A050] text-[#0D0D0F] font-bold text-sm hover:bg-[#D4AF37]">
+                  {ABOUT_APPROACH.ctaText}
+                </a>
+              </section>
+            )}
+
             <h2
               className={`text-2xl font-serif font-bold pt-4 mb-2 ${
                 isLight ? 'text-[#1E1B15]' : 'text-[#FAF5E8]'
@@ -668,9 +667,14 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
                       isLight ? 'border-[#EADBBE]' : 'border-[#2A2A34]'
                     }`}
                   >
+                    <h2 className="m-0">
                     <button
+                      type="button"
+                      id={`faq-q-${index}`}
+                      aria-expanded={isOpen}
+                      aria-controls={`faq-a-${index}`}
                       onClick={() => toggleFaq(index)}
-                      className="w-full flex items-center justify-between py-2 text-left cursor-pointer focus:outline-none"
+                      className="w-full flex items-center justify-between py-2 text-left cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#C9A050] rounded"
                     >
                       <span
                         className={`text-base sm:text-lg font-serif font-semibold pr-4 ${
@@ -684,14 +688,20 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
                           isOpen ? 'rotate-180 text-[#C9A050]' : 'text-gray-400'
                         }`}
                       >
-                        <ChevronDown className="w-5 h-5" />
+                        <ChevronDown className="w-5 h-5" aria-hidden="true" />
                       </div>
                     </button>
-                    {isOpen && (
-                      <p className={`pt-2 text-sm sm:text-base leading-relaxed astro-prose-justified ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>
-                        {faq.a}
-                      </p>
-                    )}
+                    </h2>
+                    {/* Answer stays in the DOM (FAQPage JSON-LD mirrors it); the accordion only toggles visibility. */}
+                    <div
+                      id={`faq-a-${index}`}
+                      role="region"
+                      aria-labelledby={`faq-q-${index}`}
+                      hidden={!isOpen}
+                      className={`pt-2 text-sm sm:text-base leading-relaxed astro-prose-justified ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}
+                    >
+                      <p>{faq.a}</p>
+                    </div>
                   </div>
                 );
               })}

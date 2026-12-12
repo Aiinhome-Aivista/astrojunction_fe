@@ -649,7 +649,7 @@ export function App() {
 
   // Public, crawlable SEO pages (tools, daily horoscope, panjika by date) render for everyone,
   // before the auth check, so they paint immediately and never sit behind the login gate.
-  const publicSeoRoute = typeof window !== 'undefined' ? getPublicSeoRoute(window.location.pathname) : null;
+  const publicSeoRoute = typeof window !== 'undefined' ? getPublicSeoRoute(window.location.pathname, { loggedIn: !!authUser }) : null;
   if (publicSeoRoute) {
     return <PublicSeoApp route={publicSeoRoute} theme={theme} toggleTheme={toggleTheme} />;
   }

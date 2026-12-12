@@ -3,7 +3,7 @@ import { Moon, Sun } from 'lucide-react';
 import { SEO } from '../SEO';
 import { AncientTraditionLogo } from '../AncientTraditionLogo';
 import { TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath, type ToolPageContent } from '../../seo/content';
-import { isValidPanjikaDate } from '../../seo/routes';
+import { isValidPanjikaDate, todayIST } from '../../seo/routes';
 import { toolCrumbs } from '../../seo/staticHtml';
 import { normalizePath } from '../../seo/site';
 import { BirthChartTool } from './BirthChartTool';
@@ -17,11 +17,13 @@ import {
 export type PublicRoute =
   | { kind: 'tool'; page: ToolPageContent }
   | { kind: 'horoscope'; sign: string }
-  | { kind: 'panjika'; date: string };
+  | { kind: 'panjika'; date: string; isToday?: boolean };
 
 /** Public, crawlable pages that render before (and independent of) authentication. */
-export function getPublicSeoRoute(pathname: string): PublicRoute | null {
+export function getPublicSeoRoute(pathname: string, opts: { loggedIn?: boolean } = {}): PublicRoute | null {
   const p = normalizePath(pathname);
+  // /panjika: signed-in users keep the in-app calendar tab; visitors and crawlers get today's Panjika page.
+  if (p === '/panjika' && !opts.loggedIn) return { kind: 'panjika', date: todayIST(), isToday: true };
   const tool = TOOL_PAGES.find((t) => t.path === p);
   if (tool) return { kind: 'tool', page: tool };
   const hs = /^\/horoscope\/([a-z-]+)$/.exec(p);
@@ -127,12 +129,12 @@ export const PublicSeoApp: React.FC<Props> = ({ route, theme, toggleTheme }) => 
   return (
     <div className={cx('min-h-screen font-sans', theme === 'dark' ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#F0ECE1] text-[#0D0D0F]')}>
       {/* Head metadata comes from the shared route registry so it equals the prerendered HTML. */}
-      <SEO useRegistry noindex={route.kind === 'panjika' && !panjikaOk} />
+      <SEO useRegistry noindex={route.kind === 'panjika' && !route.isToday && !panjikaOk} />
       <Header theme={theme} toggleTheme={toggleTheme} />
       <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         {route.kind === 'tool' && <ToolPage page={route.page} theme={theme} />}
         {route.kind === 'horoscope' && <HoroscopeSignPage sign={zodiacFromSlug(`${route.sign}-today`)!} theme={theme} />}
-        {route.kind === 'panjika' && <PanjikaDayPage date={route.date} theme={theme} onStatus={setPanjikaOk} />}
+        {route.kind === 'panjika' && <PanjikaDayPage date={route.date} theme={theme} onStatus={setPanjikaOk} isToday={route.isToday} />}
       </main>
       <Footer theme={theme} />
     </div>

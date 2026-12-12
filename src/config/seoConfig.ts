@@ -41,15 +41,15 @@ export const DEFAULT_SEO: SEOProps = {
 
 export const TAB_SEO_CONFIG: Record<string, SEOProps> = {
   landing: {
-    title: "Astro Junction – Free Kundli Matching, Horoscope & Vedic Astrology",
-    description: "Explore Astro Junction for free Kundli matching, Gun Milan, daily horoscope, Vedic astrology, birth chart analysis and marriage compatibility. Discover your astrological insights today.",
+    title: "Astro Junction – Online Astrology, Kundli & Horoscope",
+    description: "Astro Junction offers Vedic astrology online – free kundli matching, daily horoscope, panjika and consultations with experienced astrologers.",
     keywords: ["astrojunction", "vedic astrology", "kundli", "horoscope", "indian astrology", "vedic panchang"],
     ogImage: "/golden_zodiac_wheel.jpg",
     ogType: "website",
   },
   home: {
-    title: "Astro Junction – Free Kundli Matching, Horoscope & Vedic Astrology",
-    description: "Explore Astro Junction for free Kundli matching, Gun Milan, daily horoscope, Vedic astrology, birth chart analysis and marriage compatibility. Discover your astrological insights today.",
+    title: "Astro Junction – Online Astrology, Kundli & Horoscope",
+    description: "Astro Junction offers Vedic astrology online – free kundli matching, daily horoscope, panjika and consultations with experienced astrologers.",
     keywords: ["astrojunction", "vedic astrology", "kundli", "horoscope", "indian astrology"],
     ogImage: "/golden_zodiac_wheel.jpg",
     ogType: "website",

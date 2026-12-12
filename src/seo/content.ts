@@ -10,8 +10,11 @@
  */
 import type { FaqItem } from './site';
 
+export interface TextTable { caption: string; headers: string[]; rows: string[][] }
+
 export interface TextSection {
   h2: string;
+  table?: TextTable;
   paragraphs?: string[];
   items?: string[];
   subsections?: { h3: string; paragraphs: string[] }[];
@@ -414,10 +417,10 @@ export const PANJIKA_TERMS: { term: string; text: string }[] = [
 /* 6. Homepage copy                                                    */
 /* ------------------------------------------------------------------ */
 export const HOME = {
-  title: 'Astro Junction – Free Kundli Matching, Horoscope & Vedic Astrology',
+  title: 'Astro Junction – Online Astrology, Kundli & Horoscope',
   description:
-    'Explore Astro Junction for free Kundli matching, Gun Milan, daily horoscope, Vedic astrology, birth chart analysis and marriage compatibility. Discover your astrological insights today.',
-  h1: 'Astro Junction – Your Guide to Vedic Astrology',
+    'Astro Junction offers Vedic astrology online – free kundli matching, daily horoscope, panjika and consultations with experienced astrologers.',
+  h1: 'Astro Junction – Vedic Astrology, Kundli Matching & Horoscopes',
   intro:
     'Astro Junction brings classical Vedic astrology and Swiss-Ephemeris calculations together in one place. Use free tools for Kundli matching and your birth chart, read your daily horoscope and Rashifal, check the Panjika, or speak to an astrologer.',
   features: [
@@ -434,9 +437,9 @@ export const HOME = {
 /* ------------------------------------------------------------------ */
 export const FAQ_PAGE = {
   path: '/faq',
-  title: 'Astro Junction FAQ – Kundli, Payments & Consultations',
+  title: 'FAQ – Kundli, Consultations & Payments | Astro Junction',
   description:
-    'Answers about Astro Junction Kundli accuracy, birth details, 36 Gun matching, payments, data privacy and booking consultations with Vedic astrologers.',
+    'Answers to common questions about Astro Junction – how consultations work, kundli accuracy, payments, refunds and privacy.',
   h1: 'Frequently Asked Questions',
 };
 
@@ -448,4 +451,50 @@ export const FAQ_ITEMS_EN: FaqItem[] = [
   { q: 'Are my birth details and personal consultations private?', a: 'Yes, 100%. We employ 256-bit TLS encryption in transit and secure database hashing at rest. Your birth time, chart details, and astrological questions are never sold, rented, or shared with third-party advertisers.' },
   { q: 'How do I book a personalized consultation with a certified Daivajna?', a: 'Visit the Consultations tab from the navigation bar. You can choose from our experienced panel of certified Vedic astrologers, select your focus area (Career, Marriage, Wealth, Health), and schedule an encrypted 1-on-1 session.' },
   { q: 'How do payments for consultations and premium plans work?', a: 'Prices are shown in the Consultations section before you pay, and payment is completed through our online payment gateway at checkout. A confirmation and invoice reference are shown after a successful payment. If a payment fails or you have a billing question, contact us through the Contact option in the footer.' },
+  { q: 'Can I get a refund for a consultation or plan?', a: 'Refund eligibility is governed by our Terms & Conditions, which you should read before paying. Keep the payment reference shown on your confirmation; if a payment was taken but the service was not delivered, contact us through the Contact option in the footer with that reference so it can be reviewed.' },
 ];
+
+/* ------------------------------------------------------------------ */
+/* 8. About page (English copy; also used by LegalInfoPage for 'en')  */
+/* ------------------------------------------------------------------ */
+export const ABOUT_EN = {
+  title: 'About Astro Junction',
+  p1: "Welcome to Astro Junction, your trusted partner in deciphering celestial wisdom and navigating life's transformative milestones. We are more than just an astrology website — we are a dedicated platform bridging ancient Vedic Jyotish shastra with state-of-the-art astronomical computations. At Astro Junction, we believe that understanding your celestial blueprint should empower you with clarity, purpose, growth, and inner peace.",
+  p2: 'With our easy-to-use platform, tailored planetary recommendations, and transparent calculations, we aim to make the journey of self-discovery seamless, reliable, and deeply rewarding. Whether you are seeking daily Panchang timings, in-depth Janma Kundli divisional charts, 36-Gunas matchmaking, or long-term destiny roadmaps — Astro Junction is here to support you every step of the way.',
+  missionTitle: 'Our Mission',
+  missionP1: 'At Astro Junction, our mission is to redefine the way seekers approach Vedic astrology by eliminating superstition and prioritizing authentic, mathematical precision. We aspire to go beyond generic horoscopes by fostering an intuitive environment where timeless Vedic wisdom meets modern analytical clarity. Our focus is on creating lasting value for our users, transforming astrological consultation into a journey of conscious decision-making.',
+  missionP2: 'We are committed to delivering:',
+  bullets: [
+    { bold: 'Swiss Ephemeris Precision:', text: ' Sub-arcsecond astronomical calculations aligned with NASA Jet Propulsion Laboratory standards and verified sidereal ayanamshas.' },
+    { bold: 'Authentic Canonical Jyotish:', text: ' Faithful adherence to Brihat Parashara Hora Shastra, Jaimini Sutras, KP System, and classical Panchang algorithms.' },
+    { bold: 'Comprehensive Kundli & Milestones:', text: ' In-depth divisional charts (D1 to D60), Vimshottari Mahadasha forecasting, and 25-Year Vedic Destiny Roadmaps.' },
+    { bold: 'Privacy & Ethical Integrity:', text: ' 100% zero data monetization, strict confidential encryption, and ethical advisory practices without fear-mongering.' },
+  ],
+  visionTitle: 'Our Vision',
+  visionText: 'We envision a world where ancient Eastern astronomy and Western computational rigor work harmoniously. Every human deserves effortless access to their authentic stellar blueprint with complete transparency, verified planetary positions, and practical Vedic remedies.',
+};
+
+/** Astrologers & Vedic approach section (English). No named profiles: none have been supplied. */
+export const ABOUT_APPROACH = {
+  h2: 'Our astrologers and Vedic approach',
+  paragraphs: [
+    'Astro Junction follows the classical Vedic (Jyotish) method. Charts use the sidereal zodiac, planetary positions are calculated with the Swiss Ephemeris, and readings are built around the Lagna, Moon sign, nakshatra, the twelve houses and the Vimshottari dasha. When a calculation is unavailable, our tools say so instead of showing an estimate.',
+    'Our astrologers use these charts as the starting point for 1-on-1 consultations. A person can weigh doshas, cancellation rules, the running dasha and your real circumstances in a way software cannot, whether your question is about marriage, career or another life decision. We explain the reasoning behind a reading and do not promise outcomes, exact dates or costly remedies.',
+  ],
+  ctaText: 'Book a consultation',
+  ctaPath: '/consultations',
+};
+
+/* ------------------------------------------------------------------ */
+/* 9. Panjika (/panjika)                                               */
+/* ------------------------------------------------------------------ */
+export const PANJIKA_PAGE = {
+  path: '/panjika',
+  title: "Today's Panjika – Tithi, Nakshatra & Shubh Muhurat",
+  description:
+    "Today's panjika with tithi, nakshatra, yoga, karana, sunrise-sunset and auspicious muhurat times. Updated daily – check before any important work.",
+  /** Static H1 used in prerendered HTML; per-request HTML and the app append the current date. */
+  h1: "Today's Panjika",
+  intro:
+    "Today's Panjika (aajker panjika, আজকের পঞ্জিকা) gives the Tithi, Nakshatra, Yoga and Karana for the day, local sunrise and sunset, and the auspicious Shubh Muhurat and Rahu Kaal for your city. Like a traditional Bengali panjika, it is meant to be checked before starting important work, travel or a ceremony.",
+};

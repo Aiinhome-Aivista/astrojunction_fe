@@ -20,6 +20,8 @@ import { blogApi, getBlogImageUrl } from '../services/blogApi';
 import { SEO } from './SEO';
 import { absoluteAsset, breadcrumbLd, canonicalUrl, ORGANIZATION_ID } from '../seo/site';
 import { stripHtmlTags } from './Blogs';
+import { SADE_SATI_SEO, SADE_SATI_SLUG } from '../seo/sadeSati';
+import { SadeSatiExtras } from './seo/SadeSatiExtras';
 
 interface BlogPageProps {
   theme: 'light' | 'dark';
@@ -199,13 +201,15 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   // VIEW 1: DEDICATED FULL-PAGE ARTICLE READER
   // ==========================================
   if (selectedBlog) {
-    const blogDescription = stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
+    const isSadeSati = selectedBlog.slug === SADE_SATI_SLUG;
+    const displayTitle = isSadeSati ? SADE_SATI_SEO.h1 : selectedBlog.title;
+    const blogDescription = isSadeSati ? SADE_SATI_SEO.description : stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
     return (
       <div className={`min-h-[calc(100vh-5rem)] w-full pb-24 transition-colors ${
         isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
       }`}>
         <SEO
-          title={`${selectedBlog.title} • ASTROJUNCTION`}
+          title={isSadeSati ? SADE_SATI_SEO.title : `${selectedBlog.title} • ASTROJUNCTION`}
           description={blogDescription}
           keywords={Array.isArray(selectedBlog.tags) && selectedBlog.tags.length ? selectedBlog.tags : [selectedBlog.category || 'Vedic Astrology']}
           ogImage={selectedBlog.image_url || '/blog_1.webp'}
@@ -216,7 +220,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
               {
                 '@type': 'BlogPosting',
                 mainEntityOfPage: canonicalUrl(`/blogs/${selectedBlog.slug || selectedBlog.id}`),
-                headline: selectedBlog.title,
+                headline: displayTitle,
                 description: blogDescription,
                 image: selectedBlog.image_url ? [absoluteAsset(getBlogImageUrl(selectedBlog.image_url))] : [],
                 datePublished: selectedBlog.created_at || undefined,
@@ -229,7 +233,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
               (({ '@context': _c, ...rest }) => rest)(breadcrumbLd([
                 { name: 'Home', path: '/' },
                 { name: 'Blog', path: '/blogs' },
-                { name: selectedBlog.title, path: `/blogs/${selectedBlog.slug || selectedBlog.id}` },
+                { name: displayTitle, path: `/blogs/${selectedBlog.slug || selectedBlog.id}` },
               ])),
             ],
           }}
@@ -321,7 +325,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
             <h1 className={`text-2xl sm:text-3xl md:text-[32px] lg:text-[34px] font-serif font-bold leading-snug mb-4 sm:mb-5 ${
               isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'
             }`}>
-              {selectedBlog.title}
+              {displayTitle}
             </h1>
 
             {/* Author & Publication Bar */}
@@ -365,7 +369,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           <div className="relative rounded-3xl overflow-hidden mb-10 shadow-2xl border border-white/10 aspect-[16/9] sm:aspect-[21/9] bg-black/40">
             <img 
               src={selectedBlog.image_url || '/blog_1.webp'} 
-              alt={`${selectedBlog.title} – featured image`}
+              alt={`${displayTitle} – featured image`}
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/blog_1.webp';
               }}
@@ -402,6 +406,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
             }`}
             dangerouslySetInnerHTML={{ __html: selectedBlog.content }}
           />
+          {isSadeSati && <SadeSatiExtras isDark={isDark} />}
 
           {/* Vedic Wisdom Callout Card */}
           <div className={`my-12 p-6 sm:p-8 rounded-3xl border relative overflow-hidden ${

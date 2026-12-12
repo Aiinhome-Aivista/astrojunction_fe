@@ -5,7 +5,7 @@ import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
 import { CANONICAL_HOST, CANONICAL_ORIGIN, REDIRECT_HOSTS, canonicalUrl, normalizePath } from './src/seo/site';
-import { buildRobotsTxt, buildSitemapXml, isValidPanjikaDate, resolveRoute, sitemapEntries } from './src/seo/routes';
+import { buildRobotsTxt, buildSitemapXml, isValidPanjikaDate, resolveRoute, sitemapEntries, todayIST } from './src/seo/routes';
 import { injectRouteMeta, type MetaOverride } from './src/seo/injectHead';
 import { esc as escHtml, staticBodyFor } from './src/seo/staticHtml';
 import { horoscopeCategoryLabel, zodiacFromSlug } from './src/seo/content';
@@ -954,6 +954,8 @@ async function resolvePageForRequest(urlPath: string): Promise<{ status: number;
       ? { status: 200, known: true, override: { bodyHtml: staticBodyFor(p) + daily } }
       : { status: 200, known: true };
   }
+  // /panjika: the H1 carries today's date (IST), so this page is rendered per request.
+  if (p === '/panjika') return { status: 200, known: true, override: { bodyHtml: staticBodyFor(p, { today: todayIST() }) } };
   if (resolveRoute(p)) return { status: 200, known: true };
 
   if (/^\/panjika\/[^/]+$/.test(p) || /^\/horoscope\/[^/]+$/.test(p)) {

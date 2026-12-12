@@ -40,6 +40,7 @@ export function organizationLd() {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
     name: SITE_NAME,
+    alternateName: 'AstroJunction',
     url: `${CANONICAL_ORIGIN}/`,
     logo: absoluteAsset(LOGO_PATH),
   };
@@ -51,6 +52,7 @@ export function websiteLd() {
     '@type': 'WebSite',
     '@id': WEBSITE_ID,
     name: SITE_NAME,
+    alternateName: 'AstroJunction',
     url: `${CANONICAL_ORIGIN}/`,
     inLanguage: 'en',
     publisher: { '@id': ORGANIZATION_ID },
