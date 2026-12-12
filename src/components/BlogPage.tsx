@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { 
   ArrowLeft, 
   Calendar, 
@@ -20,7 +20,7 @@ import { blogApi, getBlogImageUrl } from '../services/blogApi';
 import { SEO } from './SEO';
 import { absoluteAsset, breadcrumbLd, canonicalUrl, ORGANIZATION_ID } from '../seo/site';
 import { stripHtmlTags } from './Blogs';
-import { SADE_SATI_SEO, SADE_SATI_SLUG } from '../seo/sadeSati';
+import { SADE_SATI_PATH, SADE_SATI_SEO, SADE_SATI_SLUG } from '../seo/sadeSati';
 import { SadeSatiExtras } from './seo/SadeSatiExtras';
 
 interface BlogPageProps {
@@ -37,6 +37,8 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [selectedBlog, setSelectedBlog] = useState<BlogPost | null>(initialBlog);
   const [copied, setCopied] = useState(false);
+  const prevSelectedRef = useRef<BlogPost | null>(initialBlog);
+  const isDirectArticleUrl = typeof window !== 'undefined' && /^\/blogs\/[^/]+/.test(window.location.pathname);
 
   useEffect(() => {
     window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
@@ -56,11 +58,10 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
       if (window.location.pathname !== targetPath) {
         window.history.pushState({ blogSlug: slug }, '', targetPath);
       }
-    } else {
-      if (window.location.pathname.startsWith('/blogs/')) {
-        window.history.pushState({}, '', '/blogs');
-      }
+    } else if (prevSelectedRef.current && window.location.pathname.startsWith('/blogs/')) {
+      window.history.pushState({}, '', '/blogs');
     }
+    prevSelectedRef.current = selectedBlog;
   }, [selectedBlog]);
 
   useEffect(() => {
@@ -103,7 +104,10 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           }
 
           if (slugParam && !initialBlog) {
-            const found = finalBlogs.find((b: any) => b.slug === slugParam || String(b.id) === slugParam);
+            const normParam = slugParam.trim().toLowerCase();
+            const found = finalBlogs.find((b: any) =>
+              (b.slug && b.slug.trim().toLowerCase() === normParam) || String(b.id) === slugParam,
+            );
             if (found) {
               setSelectedBlog(found);
             }
@@ -201,7 +205,9 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
   // VIEW 1: DEDICATED FULL-PAGE ARTICLE READER
   // ==========================================
   if (selectedBlog) {
-    const isSadeSati = selectedBlog.slug === SADE_SATI_SLUG;
+    const normalizedSlug = (selectedBlog.slug || '').trim().toLowerCase();
+    const isSadeSati = normalizedSlug === SADE_SATI_SLUG
+      || (typeof window !== 'undefined' && window.location.pathname.replace(/\/+$/, '') === SADE_SATI_PATH);
     const displayTitle = isSadeSati ? SADE_SATI_SEO.h1 : selectedBlog.title;
     const blogDescription = isSadeSati ? SADE_SATI_SEO.description : stripHtmlTags(selectedBlog.preview) || (selectedBlog.content ? stripHtmlTags(selectedBlog.content).slice(0, 160) : selectedBlog.title);
     return (
@@ -492,8 +498,8 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           <nav aria-label="Related articles and tools" className={`mb-10 rounded-2xl border p-5 ${isDark ? 'border-[#2A2A2E] bg-[#141418]/70' : 'border-[#E5E1D8] bg-white/80'}`}>
             <h2 className={`text-xl font-serif font-bold mb-3 ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>Continue exploring</h2>
             <ul className={`space-y-2 text-sm ${isDark ? 'text-[#B8B4C2]' : 'text-gray-700'}`}>
-              <li>Try our free <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a> or generate your <a className="underline text-[#C9A050]" href="/birth-chart">birth chart</a>.</li>
-              <li>Check <a className="underline text-[#C9A050]" href="/marriage-compatibility">marriage compatibility</a> or read today’s <a className="underline text-[#C9A050]" href="/horoscope/aries-today">horoscope</a>.</li>
+              <li>Try our free <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a> or generate your <a className="underline text-[#C9A050]" href="/free-kundli">free Kundli online</a>.</li>
+              <li>Check your <a className="underline text-[#C9A050]" href="/marriage-horoscope">marriage horoscope</a>, <a className="underline text-[#C9A050]" href="/marriage-astrologer">consult a marriage astrologer</a>, or read today’s <a className="underline text-[#C9A050]" href="/horoscope/aries-today">horoscope</a>.</li>
               {relatedBlogs.map((rb) => (
                 <li key={rb.id}>Read next: <a className="underline text-[#C9A050]" href={`/blogs/${rb.slug || rb.id}`}>{rb.title}</a></li>
               ))}
@@ -582,6 +588,17 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           )}
           */}
         </article>
+      </div>
+    );
+  }
+
+  if (loading && isDirectArticleUrl) {
+    return (
+      <div className={`min-h-[calc(100vh-5rem)] w-full flex flex-col items-center justify-center py-24 ${
+        isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
+      }`}>
+        <div className="animate-spin rounded-full h-8 w-8 border-t-2 border-b-2 border-[#C9A050] mb-3" />
+        <p className={`text-sm ${isDark ? 'text-[#9E9A90]' : 'text-gray-600'}`}>Loading article…</p>
       </div>
     );
   }

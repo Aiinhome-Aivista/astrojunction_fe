@@ -5,7 +5,7 @@
  */
 import { canonicalUrl, normalizePath } from './site';
 import {
-  HOME, FAQ_PAGE, PANJIKA_PAGE, TOOL_PAGES, ZODIAC_PROFILES, zodiacPath, zodiacFromSlug,
+  HOME, FAQ_PAGE, PANJIKA_PAGE, MARRIAGE_ASTROLOGER_PAGE, TOOL_PAGES, ZODIAC_PROFILES, zodiacPath, zodiacFromSlug,
 } from './content';
 import { SADE_SATI_SEO, SADE_SATI_SLUG } from './sadeSati';
 
@@ -67,6 +67,13 @@ const STATIC: RouteMeta[] = [
     path: PANJIKA_PAGE.path, title: PANJIKA_PAGE.title, description: PANJIKA_PAGE.description, h1: PANJIKA_PAGE.h1,
     indexable: true, changefreq: 'daily', priority: '0.8',
   },
+  {
+    path: MARRIAGE_ASTROLOGER_PAGE.path,
+    title: MARRIAGE_ASTROLOGER_PAGE.title,
+    description: MARRIAGE_ASTROLOGER_PAGE.description,
+    h1: MARRIAGE_ASTROLOGER_PAGE.h1,
+    indexable: true, changefreq: 'weekly', priority: '0.9', lastmod: MARRIAGE_ASTROLOGER_PAGE.lastModified,
+  },
 ];
 
 const TOOL_ROUTES: RouteMeta[] = TOOL_PAGES.map((t) => ({
@@ -76,8 +83,8 @@ const TOOL_ROUTES: RouteMeta[] = TOOL_PAGES.map((t) => ({
 
 const HOROSCOPE_ROUTES: RouteMeta[] = ZODIAC_PROFILES.map((z) => ({
   path: zodiacPath(z.id),
-  title: `${z.name} Horoscope Today – ${z.sanskrit} Rashifal | Astro Junction`,
-  description: `Today’s ${z.name} (${z.sanskrit}) horoscope with career, money, love and health guidance, plus a Vedic profile of the sign ruled by ${z.ruler}.`,
+  title: `${z.name} Horoscope Today – Daily Rashifal | Astro Junction`,
+  description: `${z.name} horoscope for today: love, career, money and health predictions with lucky number and colour. Updated every morning by Astro Junction.`,
   h1: `${z.name} Horoscope Today`,
   indexable: true, changefreq: 'daily', priority: '0.8',
 }));

@@ -4,8 +4,9 @@ import path from 'path';
 import fs from 'fs';
 import { fileURLToPath } from 'url';
 import { defineConfig } from 'vite';
-import { STATIC_ROUTES, buildSitemapXml, buildRobotsTxt, sitemapEntries } from './src/seo/routes';
+import { STATIC_ROUTES, buildSitemapXml, buildRobotsTxt, sitemapEntries, todayIST } from './src/seo/routes';
 import { injectRouteMeta } from './src/seo/injectHead';
+import { staticBodyFor } from './src/seo/staticHtml';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -55,7 +56,8 @@ function prerenderMetaPlugin() {
           return html;
         }
         const route = rawPath.split('?')[0].replace(/\/index\.html$/i, '').replace(/\/+$/, '') || '/';
-        return injectRouteMeta(html, route);
+        const override = route === '/panjika' ? { bodyHtml: staticBodyFor('/panjika', { today: todayIST() }) } : undefined;
+        return injectRouteMeta(html, route, override);
       },
     },
     closeBundle() {

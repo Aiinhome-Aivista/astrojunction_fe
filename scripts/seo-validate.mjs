@@ -40,7 +40,7 @@ for (const loc of locs) {
   if (!/index/.test(robots || '') || /noindex/.test(robots || '')) problems.push(`${p}: robots=${robots}`);
   if (titles.has(title)) problems.push(`${p}: duplicate title with ${titles.get(title)}`); else titles.set(title, p);
   if (descs.has(desc)) problems.push(`${p}: duplicate description with ${descs.get(desc)}`); else descs.set(desc, p);
-  if (['/kundli-matching', '/marriage-compatibility', '/birth-chart'].includes(p) && words < 500) problems.push(`${p}: only ${words} static words`);
+  if (['/kundli-matching', '/marriage-horoscope', '/free-kundli', '/marriage-compatibility', '/birth-chart'].includes(p) && words < 500) problems.push(`${p}: only ${words} static words`);
   const sp = SPEC[p];
   if (sp) {
     const h1 = (root.match(/<h1[^>]*>([\s\S]*?)<\/h1>/) || [])[1];

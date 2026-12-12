@@ -121,7 +121,12 @@ const DEFAULT_PROFILES: UserProfile[] = [
 export function App() {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authChecked, setAuthChecked] = useState(false);
-  const [showAuthGate, setShowAuthGate] = useState(false);
+  const [showAuthGate, setShowAuthGate] = useState(() => {
+    if (typeof window !== 'undefined') {
+      return new URLSearchParams(window.location.search).get('auth') === 'login';
+    }
+    return false;
+  });
   const [authMode, setAuthMode] = useState<'login' | 'register'>('login');
 
   // Listen for popstate to restore auth modal when returning from Terms/Privacy in the same tab
@@ -258,7 +263,7 @@ export function App() {
           if (cleanPath === 'faq') return 'faq';
           if (cleanPath === 'cookie-policy') return 'cookie-policy';
           if (cleanPath === 'disclaimer') return 'terms-and-conditions';
-          if (['global-zodiac', 'panjika', 'remedies', 'blogs', 'premium', 'zodiac'].includes(cleanPath)) return 'landing';
+          if (cleanPath === 'blogs' || cleanPath.startsWith('blogs/') || ['global-zodiac', 'panjika', 'remedies', 'premium', 'zodiac'].includes(cleanPath)) return 'landing';
           const validTabs = ['daily', 'horoscope', 'matchmaking', 'numerology', 'consultations', 'counsellor', 'roadmap', 'landing', 'home'];
           if (validTabs.includes(cleanPath)) return cleanPath;
           // Unrecognized route -> Custom 404
@@ -651,7 +656,7 @@ export function App() {
   // before the auth check, so they paint immediately and never sit behind the login gate.
   const publicSeoRoute = typeof window !== 'undefined' ? getPublicSeoRoute(window.location.pathname, { loggedIn: !!authUser }) : null;
   if (publicSeoRoute) {
-    return <PublicSeoApp route={publicSeoRoute} theme={theme} toggleTheme={toggleTheme} />;
+    return <PublicSeoApp route={publicSeoRoute} theme={theme} toggleTheme={toggleTheme} loggedIn={!!authUser} />;
   }
 
   if (!authChecked) {
@@ -720,7 +725,8 @@ export function App() {
     if (user.role === 'admin') {
       setActiveTab('admin_dashboard');
     } else {
-      setActiveTab('daily');
+      const requestedTab = typeof window !== 'undefined' ? new URLSearchParams(window.location.search).get('tab') : null;
+      setActiveTab(requestedTab === 'consultations' ? 'consultations' : 'daily');
     }
     if (window.location.pathname === '/admin') {
       window.history.replaceState({}, '', '/');

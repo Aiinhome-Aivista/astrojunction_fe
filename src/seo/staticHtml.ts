@@ -9,10 +9,10 @@ import {
   type Crumb, type FaqItem,
 } from './site';
 import {
-  ABOUT_APPROACH, ABOUT_EN, FAQ_ITEMS_EN, HOME, PANJIKA_PAGE, PANJIKA_TERMS, TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath,
+  ABOUT_APPROACH, ABOUT_EN, FAQ_ITEMS_EN, HOME, MARRIAGE_ASTROLOGER_PAGE, PANJIKA_PAGE, PANJIKA_TERMS, TOOL_PAGES, ZODIAC_PROFILES, zodiacFromSlug, zodiacPath,
   type TextSection, type TextTable, type ToolPageContent,
 } from './content';
-import { formatLongDate, resolveRoute, type RouteMeta } from './routes';
+import { formatLongDate, resolveRoute, todayIST, type RouteMeta } from './routes';
 import { SADE_SATI_PATH, SADE_SATI_SECTIONS, SADE_SATI_SEO } from './sadeSati';
 
 export function esc(s: string): string {
@@ -76,14 +76,16 @@ function homeHtml(): string {
 
 function horoscopeHtml(slug: string, path: string): string {
   const z = zodiacFromSlug(slug)!;
-  const rel = ZODIAC_PROFILES.filter((x) => x.element === z.element && x.id !== z.id);
-  return `${crumbsHtml(horoscopeCrumbs(z.name, path))}<h1>${esc(z.name)} Horoscope Today</h1>`
+  const others = ZODIAC_PROFILES.filter((x) => x.id !== z.id);
+  const today = todayIST();
+  const longDate = formatLongDate(today);
+  return `${crumbsHtml(horoscopeCrumbs(z.name, path))}<h1>${esc(z.name)} Horoscope Today – ${esc(longDate)}</h1>`
     + `<p>${esc(`${z.name} (${z.sanskrit}) is a ${z.element.toLowerCase()} sign of ${z.modality.toLowerCase()} modality, ruled by ${z.ruler}. ${z.about}`)}</p>`
     + `<section><h2>${esc(z.name)} career, money, love and health</h2>`
     + `<h3>Career</h3><p>${esc(z.career)}</p><h3>Money</h3><p>${esc(z.money)}</p><h3>Love</h3><p>${esc(z.love)}</p><h3>Health</h3><p>${esc(z.health)}</p></section>`
-    + `<nav aria-label="Related signs"><h2>Related zodiac signs</h2><ul>${rel
+    + `<nav aria-label="Other zodiac signs"><h2>Today’s horoscope for other zodiac signs</h2><ul>${others
       .map((r) => `<li><a href="${zodiacPath(r.id)}">${esc(r.name)} horoscope today</a></li>`).join('')}</ul></nav>`
-    + `<nav aria-label="Tools"><ul><li><a href="/kundli-matching">Free Kundli matching</a></li><li><a href="/birth-chart">Free birth chart</a></li></ul></nav>`;
+    + `<nav aria-label="Tools"><ul><li><a href="/kundli-matching">Free Kundli matching</a></li><li><a href="/free-kundli">Free Kundli online</a></li><li><a href="/marriage-horoscope">Marriage horoscope</a></li></ul></nav>`;
 }
 
 function faqPageHtml(): string {
@@ -111,11 +113,32 @@ export function panjikaTodayH1(today?: string): string {
   return today ? `${PANJIKA_PAGE.h1} – ${formatLongDate(today)}` : PANJIKA_PAGE.h1;
 }
 
+function shiftIso(iso: string, days: number): string {
+  return new Date(new Date(`${iso}T00:00:00Z`).getTime() + days * 86400000).toISOString().slice(0, 10);
+}
+
 function panjikaHtml(today?: string): string {
+  const ref = today || todayIST();
+  const prev = shiftIso(ref, -1);
+  const next = shiftIso(ref, 1);
   return `<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">Panjika</li></ol></nav><h1>${esc(panjikaTodayH1(today))}</h1>`
     + `<p>${esc(PANJIKA_PAGE.intro)}</p>`
     + `<p>Tithi, Nakshatra, Yoga, Karana, sunrise, sunset, Shubh Muhurat (Abhijit) and Rahu Kaal are calculated for your selected city by our ephemeris service and shown only when available.</p>`
+    + `<nav aria-label="Daily Panjika dates"><h2>Daily Panjika by date</h2><ul>`
+    + `<li><a href="/panjika/${prev}">Panjika for ${esc(formatLongDate(prev))}</a></li>`
+    + `<li><a href="/panjika/${ref}">Panjika for ${esc(formatLongDate(ref))}</a></li>`
+    + `<li><a href="/panjika/${next}">Panjika for ${esc(formatLongDate(next))}</a></li>`
+    + `</ul></nav>`
     + `<section><h2>Panjika terms explained</h2><dl>${PANJIKA_TERMS.map((t) => `<dt>${esc(t.term)}</dt><dd>${esc(t.text)}</dd>`).join('')}</dl></section>`;
+}
+
+function marriageAstrologerHtml(): string {
+  return `<nav aria-label="Breadcrumb"><ol><li><a href="/">Home</a></li><li aria-current="page">${esc(MARRIAGE_ASTROLOGER_PAGE.breadcrumbLabel)}</li></ol></nav>`
+    + `<h1>${esc(MARRIAGE_ASTROLOGER_PAGE.h1)}</h1>`
+    + `<p>${esc(MARRIAGE_ASTROLOGER_PAGE.description)}</p>`
+    + `<section><h2>Vedic marriage consultation expertise</h2><p>Astro Junction’s Vedic Jyotish panel reviews Ashtakoota 36 Gun Milan, Manglik and Nadi dosha cancellations, 7th-house strength, Navamsa (D9) compatibility and Vimshottari Dasha timing for marriage delays and partner selection.</p></section>`
+    + `<section><h2>Consultation pricing and booking</h2><p>Transparent INR and USD consultation plans are shown directly on this page before checkout. <a href="/consultations">Book a marriage consultation</a> or try <a href="/kundli-matching">free Kundli matching</a> and <a href="/marriage-horoscope">marriage horoscope</a> first.</p></section>`
+    + `<section><h2>Verified client reviews</h2><p>Only verified reviews from confirmed consultations are displayed.</p></section>`;
 }
 
 function sadeSatiHtml(): string {
@@ -132,6 +155,7 @@ export function staticBodyFor(path: string, ctx: { today?: string } = {}): strin
   if (meta.path === '/') return homeHtml();
   if (meta.path === '/about-us') return aboutHtml();
   if (meta.path === '/panjika') return panjikaHtml(ctx.today);
+  if (meta.path === MARRIAGE_ASTROLOGER_PAGE.path) return marriageAstrologerHtml();
   if (meta.path === SADE_SATI_PATH) return sadeSatiHtml();
   const tool = TOOL_PAGES.find((t) => t.path === meta.path);
   if (tool) return toolHtml(tool);
@@ -170,6 +194,7 @@ export function jsonLdFor(path: string): Record<string, any> | undefined {
     return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }, { name: meta.h1, path: meta.path }])]);
   }
   if (meta.path === '/about-us') return graph([{ ...page, '@type': 'AboutPage', about: { '@id': ORGANIZATION_ID } }, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'About Us', path: '/about-us' }])]);
+  if (meta.path === MARRIAGE_ASTROLOGER_PAGE.path) return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: MARRIAGE_ASTROLOGER_PAGE.breadcrumbLabel, path: MARRIAGE_ASTROLOGER_PAGE.path }])]);
   if (meta.path === '/panjika') return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Panjika', path: '/panjika' }])]);
   if (meta.path === SADE_SATI_PATH) return graph([page, breadcrumbLd([{ name: 'Home', path: '/' }, { name: 'Blog', path: '/blogs' }, { name: SADE_SATI_SEO.h1, path: SADE_SATI_PATH }])]);
   return graph([page]);

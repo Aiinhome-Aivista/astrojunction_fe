@@ -22,7 +22,7 @@ export interface TextSection {
 
 export interface RelatedLink { label: string; path: string; blurb: string }
 
-export type ToolKind = 'matching' | 'compatibility' | 'chart';
+export type ToolKind = 'matching' | 'compatibility' | 'chart' | 'marriage-horoscope';
 
 export interface ToolPageContent {
   kind: ToolKind;
@@ -51,10 +51,10 @@ export const CONSULT_PATH = '/consultations';
 export const KUNDLI_MATCHING: ToolPageContent = {
   kind: 'matching',
   path: '/kundli-matching',
-  title: 'Free Kundli Matching for Marriage – 36 Gun Milan Online | Astro Junction',
+  title: 'Free Kundli Matching for Marriage – 36 Gun Milan Online',
   description:
-    'Free online Kundli matching with 36 Gun Milan (Ashtakoota). Enter both birth details to see the koota-wise score, Manglik, Nadi and Bhakoot dosha status with clear explanations.',
-  h1: 'Free Kundli Matching & 36 Gun Milan for Marriage',
+    'Match kundli by name and date of birth for free. Get your 36-guna Ashtakoot score, manglik check and compatibility report instantly. Try Astro Junction.',
+  h1: 'Free Kundli Matching for Marriage (36 Gun Milan)',
   breadcrumbLabel: 'Kundli Matching',
   appName: 'Astro Junction Kundli Matching',
   keywords: ['free kundli matching', 'kundli matching online', 'gun milan online', '36 gun milan', 'marriage kundli matching'],
@@ -77,22 +77,29 @@ export const KUNDLI_MATCHING: ToolPageContent = {
       ],
     },
     {
-      h2: 'The eight Ashtakoota factors and their points',
-      subsections: [
-        { h3: 'Varna (1 point)', paragraphs: ['Compares the spiritual and temperamental “class” of the two Moon signs. It is traditionally linked to ego, mutual respect and the willingness to work together.'] },
-        { h3: 'Vashya (2 points)', paragraphs: ['Looks at mutual attraction and influence — how easily one partner can understand and adapt to the other.'] },
-        { h3: 'Tara (3 points)', paragraphs: ['Compares the birth nakshatras to judge the general fortune, health and well-being the couple may experience together.'] },
-        { h3: 'Yoni (4 points)', paragraphs: ['Assesses physical and instinctive compatibility. Each nakshatra is associated with a symbolic animal and the pairing is judged for harmony.'] },
-        { h3: 'Graha Maitri (5 points)', paragraphs: ['Checks the friendship between the lords of the two Moon signs. It reflects mental compatibility, shared outlook and the ease of communication.'] },
-        { h3: 'Gana (6 points)', paragraphs: ['Divides nakshatras into Deva (gentle), Manushya (balanced) and Rakshasa (intense) temperaments. A large mismatch can point to friction in everyday behaviour.'] },
-        { h3: 'Bhakoot (7 points)', paragraphs: ['Compares the relative positions of the two Moon signs. Certain pairings (2/12, 5/9 and 6/8) are called Bhakoot dosha and are traditionally associated with concerns about prosperity, family harmony or health.'] },
-        { h3: 'Nadi (8 points)', paragraphs: ['The highest-weighted factor. It relates to health, constitution and progeny. If both partners share the same Nadi the factor scores zero, which is known as Nadi dosha.'] },
+      h2: 'The eight Ashtakoota factors (8 kootas) and their points',
+      paragraphs: [
+        'Each of the eight kootas evaluates a specific dimension of marital harmony and contributes a fixed weight toward the 36-point total.',
       ],
+      table: {
+        caption: 'Ashtakoota 36 Gun Milan breakdown across the 8 kootas',
+        headers: ['Koota', 'Max Points', 'What it evaluates'],
+        rows: [
+          ['Varna', '1', 'Spiritual and temperamental alignment, ego balance, and mutual respect.'],
+          ['Vashya', '2', 'Mutual attraction, adaptability, and natural influence between partners.'],
+          ['Tara', '3', 'Birth nakshatra harmony linked to health, fortune, and long-term well-being.'],
+          ['Yoni', '4', 'Physical, instinctive, and intimate compatibility based on nakshatra symbolism.'],
+          ['Graha Maitri', '5', 'Friendship between the Moon-sign lords, shaping mental bonding and communication.'],
+          ['Gana', '6', 'Temperament match across Deva (gentle), Manushya (balanced), and Rakshasa (intense) natures.'],
+          ['Bhakoot', '7', 'Relative Moon-sign placement; 2/12, 5/9, and 6/8 positions can create Bhakoot dosha.'],
+          ['Nadi', '8', 'Highest-weighted factor for constitution, health, and progeny; same Nadi creates Nadi dosha.'],
+        ],
+      },
     },
     {
-      h2: 'How to read your Gun Milan score',
+      h2: 'How to read your Gun Milan score (18+ / 24+)',
       paragraphs: [
-        'Traditional guidance treats a total below 18 as weak, 18 to 24 as acceptable, 25 to 32 as good and above 32 as very good. These bands are a rule of thumb, not a verdict. A high score does not guarantee a happy marriage, and a lower score does not rule one out.',
+        'Traditional guidance treats a score below 18 as weak, 18+ (18 to 24 points) as acceptable, 24+ / 25 to 32 points as good, and above 32 as very good. These bands are a rule of thumb, not a final verdict: a high score does not guarantee a happy marriage, and a lower score does not automatically rule one out.',
         'Pay attention to which factors lost points, not only the total. A couple can score 28 and still have Nadi dosha, because eight points are lost in a single factor. Equally, many astrologers recognise cancellation conditions (parihara) that reduce the effect of a dosha, for example when the Moon-sign lords are the same or are friends.',
       ],
     },
@@ -125,9 +132,9 @@ export const KUNDLI_MATCHING: ToolPageContent = {
     { q: 'Are my birth details stored?', a: 'The details you type are sent only to calculate the match and are not shown to other users. Please read our Privacy Policy for how data is handled.' },
   ],
   related: [
-    { label: 'Marriage compatibility', path: '/marriage-compatibility', blurb: 'A broader look at the factors that shape a marriage.' },
-    { label: 'Free birth chart', path: '/birth-chart', blurb: 'Generate the Kundli for a single person.' },
-    { label: 'Astrology blog', path: '/blogs', blurb: 'Guides to Kundli Milan, doshas and charts.' },
+    { label: 'Marriage horoscope', path: '/marriage-horoscope', blurb: 'Explore 7th-house factors, Venus and marriage timing in your chart.' },
+    { label: 'Consult a marriage astrologer', path: '/marriage-astrologer', blurb: 'Review doshas, cancellation rules and timing with a Vedic astrologer.' },
+    { label: 'Free Kundli online', path: '/free-kundli', blurb: 'Generate the complete Janam Kundli for either partner.' },
   ],
   ctaHeading: 'Want a human opinion on your match?',
   ctaText: 'Book a consultation with a Vedic astrologer to review both charts, doshas and cancellation rules in detail.',
@@ -278,7 +285,134 @@ export const BIRTH_CHART: ToolPageContent = {
   lastModified: '2026-12-12',
 };
 
-export const TOOL_PAGES: ToolPageContent[] = [KUNDLI_MATCHING, MARRIAGE_COMPATIBILITY, BIRTH_CHART];
+export const MARRIAGE_HOROSCOPE: ToolPageContent = {
+  kind: 'marriage-horoscope',
+  path: '/marriage-horoscope',
+  title: 'Free Marriage Horoscope – When Will I Get Married?',
+  description:
+    'Get a free marriage prediction from your birth chart: likely marriage timing, 7th-house analysis and doshas to check. Ask our astrologers for details.',
+  h1: 'Free Marriage Horoscope & Marriage Prediction',
+  breadcrumbLabel: 'Marriage Horoscope',
+  appName: 'Astro Junction Marriage Horoscope',
+  keywords: ['marriage horoscope', 'marriage astrology free', 'when will i get married astrology', 'marriage prediction by date of birth'],
+  intro: [
+    'Your Vedic marriage horoscope looks beyond surface sun signs to examine the 7th house (Kalatra Bhava), Venus (Shukra), Jupiter (Guru), and the planetary periods (dashas) active in your Janam Kundli.',
+    'Enter your birth date, time and place below to compute your sidereal chart with the Swiss Ephemeris and see the key planetary placements connected to marriage and partnership.',
+  ],
+  steps: [
+    'Enter your date, exact local time and place of birth, then select “Find place” so your coordinates and time zone are set.',
+    'Press “Check marriage chart” to calculate your Lagna, Moon sign, 7th-house planets, Venus, Jupiter and Mars placement.',
+    'Review the 7th-house, Venus and Manglik notes below, then compare two charts with Kundli matching or book a marriage astrologer for Dasha timing.',
+  ],
+  sections: [
+    {
+      h2: 'The 7th house and Venus in marriage astrology',
+      paragraphs: [
+        'In Vedic astrology, the 7th house from the Lagna (ascendant) governs marriage, committed partnership, and the nature of your spouse. Astrologers inspect the sign in the 7th house, any planets occupying or aspecting it, and the strength and house placement of the 7th-house lord.',
+        'Venus (Shukra) is the natural significator (karaka) of love, romance, marital harmony, and comfort, while Jupiter (Guru) traditionally signifies wisdom, stability, and family growth (especially in female charts). A well-placed Venus and supportive 7th lord point to smoother partnership dynamics, whereas afflictions often call for patience and conscious communication.',
+      ],
+    },
+    {
+      h2: 'How marriage timing is read from Dashas and transits',
+      paragraphs: [
+        'To estimate when marriage is most likely, Jyotish combines the Vimshottari Mahadasha and Antardasha (planetary periods) with the slow transits of Jupiter and Saturn. Periods ruled by the 7th lord, Venus, Jupiter, or planets strongly linked to the 2nd, 7th, or 11th houses are classically favourable windows.',
+        'Because Dasha timing depends on your exact Lagna degree and Navamsa (D9) chart, an automated chart overview shows your natal placements while a qualified marriage astrologer interprets the exact timing window.',
+      ],
+    },
+    {
+      h2: 'Common marriage doshas to check',
+      subsections: [
+        { h3: 'Manglik (Kuja) dosha', paragraphs: ['Occurs when Mars occupies the 1st, 4th, 7th, 8th, or 12th house from the Lagna (some traditions also check the 2nd and Moon chart). It can indicate strong energy or friction in partnership unless balanced by the partner’s chart or natural cancellation rules.'] },
+        { h3: 'Saturn or Rahu-Ketu influence on the 7th house', paragraphs: ['Saturn’s aspect or placement in the 7th house is classically linked with delayed or mature, steady marriages, while Rahu or Ketu along the 1st–7th axis can bring unconventional timing or lessons in expectations.'] },
+        { h3: 'Nadi and Bhakoot doshas in partner matching', paragraphs: ['Once you have a prospective partner, Kundli matching checks Nadi (8 points) and Bhakoot (7 points) between both Moon signs to catch compatibility or health concerns early.'] },
+      ],
+    },
+  ],
+  faqs: [
+    { q: 'Can my birth chart show when I will get married?', a: 'Your chart highlights the 7th house, Venus, Jupiter and the Nakshatra-based Vimshottari dasha sequence. Combining these with Jupiter and Saturn transits helps an astrologer identify likely marriage windows, though astrology indicates tendencies rather than fixed dates.' },
+    { q: 'Why do both the 7th house and Venus matter?', a: 'The 7th house and its lord describe the partnership contract and spouse characteristics in your specific chart, while Venus reflects affection, harmony and attraction across every chart.' },
+    { q: 'Does Manglik dosha mean marriage will fail?', a: 'No. Manglik dosha is very common and has several classical cancellation rules (parihara), including when both partners carry it or when benefic planets aspect Mars.' },
+    { q: 'Should I check Kundli matching as well as my marriage horoscope?', a: 'Yes. Your individual marriage horoscope shows your own relationship themes and timing, while Kundli matching compares both partners’ Moon signs and doshas together.' },
+  ],
+  related: [
+    { label: 'Kundli matching (36 Gun Milan)', path: '/kundli-matching', blurb: 'Compare two birth charts across all 8 Ashtakoota factors and doshas.' },
+    { label: 'Talk to a marriage astrologer', path: '/marriage-astrologer', blurb: 'Get a 1-on-1 reading on marriage timing, delays and compatibility.' },
+    { label: 'Free Kundli online', path: '/free-kundli', blurb: 'Generate your complete Janam Kundli and planetary table.' },
+  ],
+  ctaHeading: 'Want personal timing from a marriage astrologer?',
+  ctaText: 'An experienced Vedic astrologer can examine your 7th lord, Navamsa (D9) chart and running Mahadasha to explain likely timing and remedies.',
+  lastModified: '2026-12-12',
+};
+
+export const FREE_KUNDLI: ToolPageContent = {
+  kind: 'chart',
+  path: '/free-kundli',
+  title: 'Free Kundli Online – Janam Kundli by Date of Birth',
+  description:
+    'Create your free janam kundli online with date, time and place of birth. Get your birth chart, planetary positions, dasha and doshas instantly.',
+  h1: 'Free Janam Kundli Online',
+  breadcrumbLabel: 'Free Kundli',
+  appName: 'Astro Junction Free Kundli Generator',
+  keywords: ['free kundli online', 'janam kundli by date of birth', 'birth chart online free', 'vedic kundli generator'],
+  intro: [
+    'Create your free Janam Kundli (Vedic birth chart) using your date, time and place of birth. Powered by the Swiss Ephemeris and Lahiri ayanamsha, this tool computes your Lagna (ascendant), Moon sign (Rashi), birth nakshatra and planetary house positions.',
+    'Use the chart below to understand your core planetary placements, learn how Vimshottari Dasha works, and jump directly to Kundli matching or marriage horoscope analysis.',
+  ],
+  steps: [
+    'Enter your date of birth and local time of birth as recorded on your birth certificate.',
+    'Type your birth city and click “Find place” to auto-fill latitude, longitude and time zone.',
+    'Click “Generate birth chart” to view your Lagna, Rashi, Nakshatra and all nine Vedic grahas across the twelve houses.',
+  ],
+  sections: [
+    {
+      h2: 'How to read your Janam Kundli',
+      subsections: [
+        { h3: 'Start with Lagna (1st house) and Moon sign (Rashi)', paragraphs: ['Your Lagna sets the entire 12-house map of your life, from self (1st) and wealth (2nd) to partnership (7th) and career (10th). Your Moon sign (Rashi) shows emotional temperament and forms the anchor for Ashtakoota Kundli matching.'] },
+        { h3: 'Check planetary houses, signs and retrograde motion', paragraphs: ['Each planet brings its natural energy into the house it occupies. Planets marked (R) are retrograde—appearing to move backward from Earth—which Jyotish associates with deeper inward review of that planet’s themes.'] },
+        { h3: 'Review Rahu, Ketu and key doshas', paragraphs: ['The lunar nodes Rahu and Ketu always sit opposite each other (180° apart) and highlight karmic growth areas. Astrologers also inspect Mars placement (for Manglik dosha) and Saturn’s position relative to your Moon (for Sade Sati).'] },
+      ],
+    },
+    {
+      h2: 'Vimshottari Dasha explained',
+      paragraphs: [
+        'In Vedic astrology, a birth chart shows your lifelong potential, while Dashas show when those themes activate. The Vimshottari Dasha system divides a 120-year cycle across nine planetary rulers (Ketu, Venus, Sun, Moon, Mars, Rahu, Jupiter, Saturn, Mercury).',
+        'Your starting Mahadasha is determined directly by the Moon’s exact degree and nakshatra at birth, and each Mahadasha is subdivided into Antardashas (sub-periods). Even a short difference in birth time can shift your Lagna or Moon nakshatra, which is why accurate birth details are essential.',
+      ],
+    },
+    {
+      h2: 'From Janam Kundli to marriage compatibility',
+      paragraphs: [
+        'Once you know your Moon sign, nakshatra and Mars placement from your Janam Kundli, you can evaluate marriage timing on our marriage horoscope page or compare two charts side by side with 36 Gun Milan.',
+      ],
+    },
+  ],
+  faqs: [
+    { q: 'What details do I need to make a free Janam Kundli online?', a: 'You need your date of birth, exact local time of birth, and birth city/town so the server can resolve coordinates and time zone.' },
+    { q: 'Which ayanamsha does Astro Junction use?', a: 'Astro Junction calculates sidereal planetary positions with the Swiss Ephemeris using the standard Lahiri ayanamsha.' },
+    { q: 'How is Dasha calculated in a Janam Kundli?', a: 'The starting Vimshottari Mahadasha and balance of years at birth are calculated from the Moon’s exact nakshatra longitude at the moment of birth.' },
+    { q: 'Can I use this Kundli for marriage matching?', a: 'Yes. Knowing your Moon sign, nakshatra and Manglik status helps you understand your chart, and our Kundli matching tool lets you compare two partners’ charts directly.' },
+  ],
+  related: [
+    { label: 'Kundli matching (36 Gun Milan)', path: '/kundli-matching', blurb: 'Match two Janam Kundlis for marriage compatibility and doshas.' },
+    { label: 'Free marriage horoscope', path: '/marriage-horoscope', blurb: 'Inspect your 7th house, Venus and marriage timing indicators.' },
+    { label: 'Talk to a marriage astrologer', path: '/marriage-astrologer', blurb: 'Book a detailed Dasha, Yoga and compatibility consultation.' },
+  ],
+  ctaHeading: 'Need a full Dasha and Dosha reading?',
+  ctaText: 'Consult an Astro Junction astrologer for a complete analysis of your Vimshottari Mahadasha, divisional charts (D9/D10) and remedies.',
+  lastModified: '2026-12-12',
+};
+
+export const MARRIAGE_ASTROLOGER_PAGE = {
+  path: '/marriage-astrologer',
+  title: 'Talk to a Marriage Astrologer Online – Astro Junction',
+  description:
+    'Consult an experienced Vedic marriage astrologer online for kundli matching, delays in marriage and compatibility. Chat or call – book in minutes.',
+  h1: 'Consult a Marriage Astrologer Online',
+  breadcrumbLabel: 'Marriage Astrologer',
+  lastModified: '2026-12-12',
+};
+
+export const TOOL_PAGES: ToolPageContent[] = [KUNDLI_MATCHING, MARRIAGE_HOROSCOPE, FREE_KUNDLI, MARRIAGE_COMPATIBILITY, BIRTH_CHART];
 
 /* ------------------------------------------------------------------ */
 /* 4. Zodiac profiles (evergreen text only; daily text comes from API) */
@@ -425,10 +559,11 @@ export const HOME = {
     'Astro Junction brings classical Vedic astrology and Swiss-Ephemeris calculations together in one place. Use free tools for Kundli matching and your birth chart, read your daily horoscope and Rashifal, check the Panjika, or speak to an astrologer.',
   features: [
     { h2: 'Free Kundli matching and Gun Milan', text: 'Compare two birth charts with the 36-point Ashtakoota system and see Manglik, Nadi and Bhakoot dosha notes.', path: '/kundli-matching', label: 'Match Kundli online' },
-    { h2: 'Marriage compatibility', text: 'Understand the strengths and the areas to discuss in a prospective marriage, based on both partners’ birth details.', path: '/marriage-compatibility', label: 'Check marriage compatibility' },
-    { h2: 'Birth chart and Janam Kundli', text: 'Generate your Vedic birth chart with Lagna, Moon sign, nakshatra and the position of every planet.', path: '/birth-chart', label: 'Generate your birth chart' },
+    { h2: 'Free marriage horoscope and timing', text: 'Examine your 7th house, Venus, Jupiter, doshas and likely marriage timing directly from your birth chart.', path: '/marriage-horoscope', label: 'Check marriage horoscope' },
+    { h2: 'Free Janam Kundli online', text: 'Generate your Vedic birth chart with Lagna, Moon sign, nakshatra, planetary positions and Dasha insights.', path: '/free-kundli', label: 'Create free Kundli' },
+    { h2: 'Talk to a marriage astrologer', text: 'Consult an experienced Vedic astrologer online for kundli matching, marriage delays and compatibility.', path: '/marriage-astrologer', label: 'Consult a marriage astrologer' },
     { h2: 'Daily horoscope and Rashifal', text: 'Read today’s horoscope for each of the twelve zodiac signs, with career, money, love and health guidance.', path: '/horoscope/aries-today', label: 'Read daily horoscope' },
-    { h2: 'Panjika and astrological consultation', text: 'Check the day’s Tithi, Nakshatra and auspicious timings, or book a consultation with a Vedic astrologer.', path: '/consultations', label: 'Consult an astrologer' },
+    { h2: 'Today’s Panjika and Shubh Muhurat', text: 'Check the day’s Tithi, Nakshatra, Yoga, Karana, sunrise-sunset and auspicious timings by city.', path: '/panjika', label: 'Open today’s Panjika' },
   ],
 };
 

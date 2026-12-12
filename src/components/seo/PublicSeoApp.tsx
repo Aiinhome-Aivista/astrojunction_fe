@@ -8,6 +8,8 @@ import { toolCrumbs } from '../../seo/staticHtml';
 import { normalizePath } from '../../seo/site';
 import { BirthChartTool } from './BirthChartTool';
 import { HoroscopeSignPage } from './HoroscopeSignPage';
+import { MarriageAstrologerPage } from './MarriageAstrologerPage';
+import { MarriageHoroscopeTool } from './MarriageHoroscopeTool';
 import { MatchingTool } from './MatchingTool';
 import { PanjikaDayPage } from './PanjikaDayPage';
 import {
@@ -16,6 +18,7 @@ import {
 
 export type PublicRoute =
   | { kind: 'tool'; page: ToolPageContent }
+  | { kind: 'marriage-astrologer' }
   | { kind: 'horoscope'; sign: string }
   | { kind: 'panjika'; date: string; isToday?: boolean };
 
@@ -24,6 +27,7 @@ export function getPublicSeoRoute(pathname: string, opts: { loggedIn?: boolean }
   const p = normalizePath(pathname);
   // /panjika: signed-in users keep the in-app calendar tab; visitors and crawlers get today's Panjika page.
   if (p === '/panjika' && !opts.loggedIn) return { kind: 'panjika', date: todayIST(), isToday: true };
+  if (p === '/marriage-astrologer') return { kind: 'marriage-astrologer' };
   const tool = TOOL_PAGES.find((t) => t.path === p);
   if (tool) return { kind: 'tool', page: tool };
   const hs = /^\/horoscope\/([a-z-]+)$/.exec(p);
@@ -35,8 +39,9 @@ export function getPublicSeoRoute(pathname: string, opts: { loggedIn?: boolean }
 
 const NAV = [
   { label: 'Kundli Matching', path: '/kundli-matching' },
-  { label: 'Marriage Compatibility', path: '/marriage-compatibility' },
-  { label: 'Birth Chart', path: '/birth-chart' },
+  { label: 'Marriage Horoscope', path: '/marriage-horoscope' },
+  { label: 'Free Kundli', path: '/free-kundli' },
+  { label: 'Marriage Astrologer', path: '/marriage-astrologer' },
   { label: 'Horoscope', path: '/horoscope/aries-today' },
   { label: 'Panjika', path: '/panjika' },
   { label: 'Blog', path: '/blogs' },
@@ -78,7 +83,7 @@ const Footer: React.FC<{ theme: Theme }> = ({ theme }) => (
       <nav aria-label="Tools">
         <h2 className="font-semibold mb-2">Tools</h2>
         <ul className={cx('space-y-1', muted(theme))}>
-          {NAV.slice(0, 3).map((n) => <li key={n.path}><a className="hover:text-[#C9A050]" href={n.path}>{n.label}</a></li>)}
+          {NAV.slice(0, 4).map((n) => <li key={n.path}><a className="hover:text-[#C9A050]" href={n.path}>{n.label}</a></li>)}
           <li><a className="hover:text-[#C9A050]" href="/panjika">Panjika</a></li>
         </ul>
       </nav>
@@ -108,7 +113,11 @@ const ToolPage: React.FC<{ page: ToolPageContent; theme: Theme }> = ({ page, the
     <h1 className={cx('text-3xl sm:text-4xl font-serif font-bold mb-3', heading(theme))}>{page.h1}</h1>
     {page.intro.map((p) => <p key={p.slice(0, 30)} className={cx('leading-relaxed mb-3 max-w-3xl', muted(theme))}>{p}</p>)}
     <div className="mt-6">
-      {page.kind === 'chart' ? <BirthChartTool theme={theme} /> : <MatchingTool mode={page.kind === 'matching' ? 'matching' : 'compatibility'} theme={theme} />}
+      {page.kind === 'chart' && <BirthChartTool theme={theme} />}
+      {page.kind === 'marriage-horoscope' && <MarriageHoroscopeTool theme={theme} />}
+      {(page.kind === 'matching' || page.kind === 'compatibility') && (
+        <MatchingTool mode={page.kind === 'matching' ? 'matching' : 'compatibility'} theme={theme} />
+      )}
     </div>
     <section className="mb-8" aria-labelledby="how-h">
       <h2 id="how-h" className={cx('text-2xl font-serif font-bold mb-3', heading(theme))}>How this tool works</h2>
@@ -122,9 +131,9 @@ const ToolPage: React.FC<{ page: ToolPageContent; theme: Theme }> = ({ page, the
   </article>
 );
 
-interface Props { route: PublicRoute; theme: Theme; toggleTheme: () => void }
+interface Props { route: PublicRoute; theme: Theme; toggleTheme: () => void; loggedIn?: boolean }
 
-export const PublicSeoApp: React.FC<Props> = ({ route, theme, toggleTheme }) => {
+export const PublicSeoApp: React.FC<Props> = ({ route, theme, toggleTheme, loggedIn = false }) => {
   const [panjikaOk, setPanjikaOk] = useState(true);
   return (
     <div className={cx('min-h-screen font-sans', theme === 'dark' ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#F0ECE1] text-[#0D0D0F]')}>
@@ -133,6 +142,7 @@ export const PublicSeoApp: React.FC<Props> = ({ route, theme, toggleTheme }) => 
       <Header theme={theme} toggleTheme={toggleTheme} />
       <main id="main" className="max-w-4xl mx-auto px-4 py-8">
         {route.kind === 'tool' && <ToolPage page={route.page} theme={theme} />}
+        {route.kind === 'marriage-astrologer' && <MarriageAstrologerPage theme={theme} loggedIn={loggedIn} />}
         {route.kind === 'horoscope' && <HoroscopeSignPage sign={zodiacFromSlug(`${route.sign}-today`)!} theme={theme} />}
         {route.kind === 'panjika' && <PanjikaDayPage date={route.date} theme={theme} onStatus={setPanjikaOk} isToday={route.isToday} />}
       </main>

@@ -18,7 +18,8 @@ export const SadeSatiExtras: React.FC<{ isDark: boolean }> = ({ isDark }) => {
       />
       <p className={cx('text-sm', muted(theme))}>
         Also useful: <a className="underline text-[#C9A050]" href="/kundli-matching">free Kundli matching</a> ·{' '}
-        <a className="underline text-[#C9A050]" href="/birth-chart">find your Moon sign with a free birth chart</a>
+        <a className="underline text-[#C9A050]" href="/free-kundli">find your Moon sign with a free Kundli</a> ·{' '}
+        <a className="underline text-[#C9A050]" href="/marriage-astrologer">talk to a marriage astrologer</a>
       </p>
     </section>
   );
