@@ -235,7 +235,7 @@ export const MARRIAGE_ASTROLOGER: ToolPageContent = {
   path: '/marriage-astrologer',
   title: 'Talk to a Marriage Astrologer Online – Astro Junction',
   description:
-    'Talk to a marriage astrologer online about Kundli matching, Manglik dosha, delayed marriage and timing. Learn what to prepare, how consultations work and what they cost.',
+    'Talk to a marriage astrologer online about Kundli matching, Manglik dosha and delayed marriage. See how consultations work, what to prepare and the cost.',
   h1: 'Talk to a Marriage Astrologer Online',
   breadcrumbLabel: 'Marriage Astrologer',
   appName: 'Astro Junction Marriage Astrologer Consultation',
@@ -308,7 +308,7 @@ export const FREE_KUNDLI: ToolPageContent = {
   path: '/free-kundli',
   title: 'Free Kundli Online – Janam Kundli by Date of Birth',
   description:
-    'Generate your free Vedic birth chart (Janam Kundli) online. See your Lagna, Moon sign, nakshatra and planet positions by house, calculated with the Swiss Ephemeris.',
+    'Free Janam Kundli online by date of birth: Lagna, Moon sign, nakshatra and planet positions by house, calculated with the Swiss Ephemeris.',
   h1: 'Free Kundli Online – Janam Kundli by Date of Birth',
   breadcrumbLabel: 'Free Kundli',
   appName: 'Astro Junction Free Kundli',

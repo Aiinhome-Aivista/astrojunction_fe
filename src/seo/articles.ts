@@ -18,7 +18,7 @@ export const SADE_SATI_PATH = `/blogs/${SADE_SATI_SLUG}`;
 export const SADE_SATI_SEO = {
   title: 'Shani Sade Sati: Effects, 3 Phases & Remedies (2026–27)',
   description:
-    'Shani Sade Sati explained: which Moon signs are affected in 2026–27, the three phases and traditional remedies, with a Rashi-wise table of Saturn’s transit dates.',
+    'Shani Sade Sati explained: Moon signs affected in 2026–27, the three phases and traditional remedies, with a Rashi-wise table of Saturn’s transit dates.',
 };
 
 export const SADE_SATI_SECTIONS: TextSection[] = [
