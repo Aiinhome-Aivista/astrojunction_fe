@@ -1,19 +1,20 @@
-# ASTROJUNCTION
+# Astro Junction
 
-> AstroJunction is an authentic Vedic Astrology and spiritual intelligence platform offering accurate Janam Kundli, Daily Horoscope, Vedic Panchang, 36 Gun Ashtakoota Matchmaking, Numerology, and certified astrologer consultations.
+> Astro Junction (https://www.astrojunction.in) is a Vedic astrology platform offering free Kundli matching (36 Gun Milan), marriage compatibility, birth chart (Janam Kundli), daily horoscope, Panjika and astrologer consultations. Planetary positions are calculated with the Swiss Ephemeris.
 
-## Core Services & Tools
-- [Daily Horoscope & Panchang](https://astrojunction.com/daily): Real-time daily planetary forecasts, Tithi, Nakshatra, Rahu Kaal, and Shubh Muhurat.
-- [Vedic Janam Kundli](https://astrojunction.com/horoscope): Online birth chart generator with D1 Lagna and D9 Navamsha calculations.
-- [Kundli Milan / Matchmaking](https://astrojunction.com/matchmaking): Comprehensive 36 Gun Ashtakoota compatibility analysis and Dosha checking for marriage.
-- [Vedic Numerology Calculator](https://astrojunction.com/numerology): Instant calculation of Mulank (Root), Bhagyank (Destiny), and Chaldean/Pythagorean name numbers.
-- [Astrologer Consultations](https://astrojunction.com/consultations): 1-on-1 personalized guidance with verified Vedic astrology experts.
-- [Daivajna AI Life Counsellor](https://astrojunction.com/counsellor): Intelligent Vedic life counselling and personalized astrological remedies.
-- [Life Destiny Roadmap](https://astrojunction.com/roadmap): 25-Year Vedic Destiny Roadmap and lifecycle milestone predictions.
+## Free tools
+- [Kundli Matching & 36 Gun Milan](https://www.astrojunction.in/kundli-matching): Ashtakoota score, Manglik, Nadi and Bhakoot dosha for two birth charts.
+- [Marriage Compatibility](https://www.astrojunction.in/marriage-compatibility): Strengths, points to discuss and dosha notes from birth details.
+- [Free Birth Chart](https://www.astrojunction.in/birth-chart): Vedic Lagna, Moon sign, nakshatra and planet positions.
+
+## Daily content
+- [Aries horoscope today](https://www.astrojunction.in/horoscope/aries-today): Daily horoscope pages exist for all twelve signs at /horoscope/<sign>-today.
+- [Panjika](https://www.astrojunction.in/panjika): Vedic calendar; day pages at /panjika/YYYY-MM-DD.
+- [Blog](https://www.astrojunction.in/blogs): Vedic astrology guides.
 
 ## Company & Policies
-- [About Us](https://astrojunction.com/about-us): Mission, heritage, and background of AstroJunction.
-- [Frequently Asked Questions (FAQ)](https://astrojunction.com/faq): Answers to common questions regarding Vedic calculations and platform features.
-- [Privacy Policy](https://astrojunction.com/privacy-policy): Data privacy, protection, and user confidentiality standards.
-- [Terms & Conditions](https://astrojunction.com/terms-and-conditions): Terms of platform usage and service agreements.
-- [Cookie Policy](https://astrojunction.com/cookie-policy): Information on cookies and local storage usage.
+- [About Us](https://www.astrojunction.in/about-us)
+- [FAQ](https://www.astrojunction.in/faq)
+- [Privacy Policy](https://www.astrojunction.in/privacy-policy)
+- [Terms & Conditions](https://www.astrojunction.in/terms-and-conditions)
+- [Cookie Policy](https://www.astrojunction.in/cookie-policy)

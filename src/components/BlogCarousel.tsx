@@ -17,6 +17,7 @@ export interface BlogPost {
   pinned?: number;
   created_at?: string;
   updated_at?: string;
+  author?: string;
 }
 
 interface BlogCarouselProps {

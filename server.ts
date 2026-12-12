@@ -4,6 +4,11 @@ import fs from 'fs';
 import dotenv from 'dotenv';
 import { GoogleGenAI } from '@google/genai';
 import { createServer as createViteServer } from 'vite';
+import { CANONICAL_HOST, CANONICAL_ORIGIN, REDIRECT_HOSTS, canonicalUrl, normalizePath } from './src/seo/site';
+import { buildRobotsTxt, buildSitemapXml, isValidPanjikaDate, resolveRoute, sitemapEntries } from './src/seo/routes';
+import { injectRouteMeta, type MetaOverride } from './src/seo/injectHead';
+import { esc as escHtml, staticBodyFor } from './src/seo/staticHtml';
+import { horoscopeCategoryLabel, zodiacFromSlug } from './src/seo/content';
 
 dotenv.config();
 
@@ -37,6 +42,56 @@ function getShareBaseUrl(): string {
 
 const app = express();
 const PORT = 3000;
+
+// Behind nginx / a CDN / a platform load balancer the real scheme and host arrive in X-Forwarded-* headers.
+app.set('trust proxy', true);
+app.disable('x-powered-by');
+
+/**
+ * AJ-01 - canonical host + protocol consolidation (HTTP 301/308, never JS or meta refresh).
+ *   http://astrojunction.in/*      -> https://www.astrojunction.in/*
+ *   https://astrojunction.in/*     -> https://www.astrojunction.in/*
+ *   http://www.astrojunction.in/*  -> https://www.astrojunction.in/*
+ * Trailing slashes are folded into the same single hop (no redirect chains).
+ * Only the production hostnames are touched, so localhost, raw IPs and
+ * infrastructure health-checks are never redirected. Set CANONICAL_REDIRECT=off
+ * to disable (e.g. if a proxy cannot forward X-Forwarded-Proto).
+ * Preferred enforcement is at the edge (see deploy/nginx-astrojunction.conf);
+ * this is the application-level safety net.
+ */
+function requestScheme(req: express.Request): string {
+  const cf = req.headers['cf-visitor'];
+  if (typeof cf === 'string') {
+    try { const v = JSON.parse(cf); if (v?.scheme) return String(v.scheme).toLowerCase(); } catch { /* ignore */ }
+  }
+  const xfp = req.headers['x-forwarded-proto'];
+  if (xfp) return String(Array.isArray(xfp) ? xfp[0] : xfp).split(',')[0].trim().toLowerCase();
+  return req.protocol;
+}
+
+app.use((req, res, next) => {
+  if (process.env.CANONICAL_REDIRECT === 'off') return next();
+  const hostHeader = String(req.headers['x-forwarded-host'] || req.headers.host || '').split(',')[0].trim().toLowerCase();
+  const host = hostHeader.replace(/:\d+$/, '');
+  const isRedirectHost = REDIRECT_HOSTS.includes(host);
+  const isCanonicalHost = host === CANONICAL_HOST;
+  if (!isRedirectHost && !isCanonicalHost) return next();
+
+  const isRead = req.method === 'GET' || req.method === 'HEAD';
+  const [rawPath, ...q] = req.originalUrl.split('?');
+  const query = q.length ? `?${q.join('?')}` : '';
+  let pathPart = rawPath;
+  if (isRead && !rawPath.startsWith('/api/') && rawPath.length > 1 && rawPath.endsWith('/')) {
+    pathPart = rawPath.replace(/\/+$/, '') || '/';
+  }
+
+  const needsHostFix = isRedirectHost;
+  const needsSchemeFix = requestScheme(req) !== 'https';
+  const needsPathFix = pathPart !== rawPath;
+  if (!needsHostFix && !needsSchemeFix && !needsPathFix) return next();
+
+  return res.redirect(isRead ? 301 : 308, `${CANONICAL_ORIGIN}${pathPart}${query}`);
+});
 
 app.use(express.json({ limit: '10mb' }));
 
@@ -809,70 +864,128 @@ The planetary 2nd, 7th, and 11th house trines indicate that entering into this u
 3. **Space Energization**: Place a pair of loving Rose Quartz figurines or a sacred silver coin in the Northeast (Ishanya) corner of your living quarters.`;
 }
 
-const SEO_SERVER_CONFIG: Record<string, { title: string; description: string; ogImage: string }> = {
-  landing: {
-    title: "ASTROJUNCTION • Ancient Vedic Astrology & Life Insights",
-    description: "Explore authentic Vedic Astrology, personalized Janam Kundli, Daily Horoscope, Panchang, 36 Gun Milan Matchmaking, and Vedic Numerology.",
-    ogImage: "/golden_zodiac_wheel.jpg"
-  },
-  daily: {
-    title: "Daily Horoscope & Vedic Panchang • ASTROJUNCTION",
-    description: "Get real-time Vedic Panchang today with accurate Tithi, Nakshatra, Yoga, Karana, Rahu Kaal, Shubh Muhurat, and personalized daily horoscope forecasts.",
-    ogImage: "/vedic_calendar_alt.jpg"
-  },
-  horoscope: {
-    title: "Janam Kundli & Vedic Birth Chart (D1 & D9) • ASTROJUNCTION",
-    description: "Generate your free Vedic Janam Kundli online. Detailed Parashari planetary positions, Lagna chart, Navamsha (D9) analysis, and life predictions.",
-    ogImage: "/golden_zodiac_wheel.jpg"
-  },
-  matchmaking: {
-    title: "Kundli Milan & Gun Milan (36 Points Ashtakoota) • ASTROJUNCTION",
-    description: "Free online Kundli Milan for marriage. In-depth 36 Gun Ashtakoota analysis, Manglik Dosha assessment, Nadi Dosha cancellation, and Vedic compatibility.",
-    ogImage: "/zodiac_compatibility_art.jpg"
-  },
-  numerology: {
-    title: "Vedic Numerology Calculator (Mulank, Bhagyank, Namank) • ASTROJUNCTION",
-    description: "Discover your destiny with Vedic Numerology. Instant Mulank (Root), Bhagyank (Life Path), Chaldean and Pythagorean Name numbers with lucky gem recommendations.",
-    ogImage: "/golden_zodiac_wheel.jpg"
-  },
-  panjika: {
-    title: "Vedic Panjika & Hindu Calendar • ASTROJUNCTION",
-    description: "Complete Hindu Vedic Panjika calendar. Find auspicious dates, festivals, Ekadashi, Purnima, Amavasya, and planetary transits.",
-    ogImage: "/vedic_calendar_alt.jpg"
-  },
-  consultations: {
-    title: "Expert Vedic Astrologer Consultations • ASTROJUNCTION",
-    description: "Book 1-on-1 personalized consultations with certified Vedic astrologers for career, marriage, health, and financial roadmap guidance.",
-    ogImage: "/astrologer_bg.jpg"
-  },
-  counsellor: {
-    title: "Daivajna Astrological Life Counsellor • ASTROJUNCTION",
-    description: "Get instant, personalized Vedic life counselling powered by Daivajna intelligence combined with classical Jyotish shastras.",
-    ogImage: "/golden_zodiac_wheel.jpg"
-  },
-  blogs: {
-    title: "Vedic Astrology Blogs, Articles & Ancient Wisdom • ASTROJUNCTION",
-    description: "Explore curated articles on planetary transits, zodiac compatibility, Vedic rituals, gemstones, and spiritual growth.",
-    ogImage: "/blog_1.jpg"
+// ---------------------------------------------------------------------------
+// SEO: blog lookup (cached), per-route HTML metadata, robots.txt, sitemap.xml
+// All canonical URLs use CANONICAL_ORIGIN (https://www.astrojunction.in).
+// ---------------------------------------------------------------------------
+interface BlogLite {
+  slug: string;
+  title: string;
+  preview?: string;
+  image_url?: string;
+  status?: string;
+  created_at?: string;
+  updated_at?: string;
+  author?: string;
+}
+
+let blogCache: { at: number; list: BlogLite[] | null } = { at: 0, list: null };
+
+/** Published blogs from the backend (10 min cache). `null` = backend unreachable. */
+async function getPublishedBlogs(): Promise<BlogLite[] | null> {
+  if (Date.now() - blogCache.at < 10 * 60 * 1000) return blogCache.list;
+  const backendUrl = (process.env.VITE_API_BASE_URL || 'http://127.0.0.1:5001').replace(/\/+$/, '');
+  try {
+    const response = await fetch(`${backendUrl}/api/blogs`, { signal: AbortSignal.timeout(4000) });
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const json: any = await response.json();
+    const raw: any[] = Array.isArray(json?.data) ? json.data : Array.isArray(json) ? json : [];
+    const list = raw
+      .filter((b) => (b.slug || b.id) && (!b.status || b.status === 'Published'))
+      .map((b) => ({ ...b, slug: String(b.slug || b.id) }));
+    blogCache = { at: Date.now(), list };
+  } catch {
+    // keep stale data if we have it, otherwise report "unknown"
+    blogCache = { at: Date.now() - 9 * 60 * 1000, list: blogCache.list };
   }
-};
+  return blogCache.list;
+}
 
-function injectDynamicMeta(html: string, req: express.Request): string {
-  const urlPath = req.path.replace(/^\/+|\/+$/g, '').toLowerCase();
-  const tabQuery = (req.query.tab as string || '').toLowerCase();
-  const key = tabQuery || urlPath || 'landing';
-  const seo = SEO_SERVER_CONFIG[key] || SEO_SERVER_CONFIG['landing'];
+const horoscopeCache = new Map<string, { at: number; html: string }>();
 
-  const origin = getShareBaseUrl() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
-  const fullOgImage = seo.ogImage.startsWith('http') ? seo.ogImage : `${origin}${seo.ogImage}`;
-  const fullCanonical = `${origin}${req.originalUrl || req.url}`;
+/**
+ * Daily horoscope text for the initial HTML of /horoscope/<sign>-today, fetched from the backend
+ * (30 min cache). Returns '' when the backend has nothing: no placeholder text is ever invented.
+ */
+async function dailyHoroscopeHtml(signId: string, signName: string): Promise<string> {
+  const today = new Date().toISOString().slice(0, 10);
+  const key = `${signId}|${today}`;
+  const hit = horoscopeCache.get(key);
+  if (hit && Date.now() - hit.at < 30 * 60 * 1000) return hit.html;
+  const backendUrl = (process.env.VITE_API_BASE_URL || 'http://127.0.0.1:5001').replace(/\/+$/, '');
+  let html = '';
+  try {
+    const r = await fetch(`${backendUrl}/api/horoscope?sign=${encodeURIComponent(signId)}&system=sidereal&period=daily&category=all&lang=en`, { signal: AbortSignal.timeout(4000) });
+    if (r.ok) {
+      const json: any = await r.json();
+      const data = json && typeof json === 'object' && json.data && !json.items ? json.data : json;
+      const items = (Array.isArray(data?.items) ? data.items : []).filter((i: any) => i && typeof i.text === 'string' && i.text.trim().length > 20);
+      if (items.length) {
+        const date = typeof data.period_start === 'string' && /^\d{4}-\d{2}-\d{2}/.test(data.period_start) ? data.period_start.slice(0, 10) : today;
+        html = `<section><h2>${escHtml(signName)} prediction for today</h2><p><time datetime="${date}">${date}</time></p>`
+          + items.map((i: any) => `<h3>${escHtml(horoscopeCategoryLabel(String(i.category || '')))}</h3><p>${escHtml(String(i.text))}</p>`).join('') + '</section>';
+      }
+    }
+  } catch { /* backend unavailable: static profile content only */ }
+  horoscopeCache.set(key, { at: Date.now(), html });
+  return html;
+}
 
-  return html
-    .replace(/<title>.*?<\/title>/i, `<title>${seo.title}</title>`)
-    .replace(/<meta\s+name=["']description["']\s+content=["'].*?["']\s*\/?>/i, `<meta name="description" content="${seo.description}" />`)
-    .replace(/<meta\s+property=["']og:title["']\s+content=["'].*?["']\s*\/?>/i, `<meta property="og:title" content="${seo.title}" />`)
-    .replace(/<meta\s+property=["']og:description["']\s+content=["'].*?["']\s*\/?>/i, `<meta property="og:description" content="${seo.description}" />`)
-    .replace(/<meta\s+property=["']og:image["']\s+content=["'].*?["']\s*\/?>/i, `<meta property="og:image" content="${fullOgImage}" />\n    <link rel="canonical" href="${fullCanonical}" />`);
+const APP_NOINDEX_PATHS = [
+  '/admin', '/account', '/s', '/login', '/signup', '/forgot-password', '/reset-password',
+  '/daily', '/horoscope', '/matchmaking', '/numerology', '/consultations', '/counsellor', '/roadmap',
+  '/landing', '/home', '/about', '/privacy', '/terms', '/disclaimer', '/global-zodiac', '/remedies',
+  '/premium', '/zodiac',
+];
+
+/**
+ * Decide status + metadata for a request path.
+ * - known indexable page -> 200
+ * - authenticated/app-only path -> 200 + noindex (no canonical)
+ * - anything else -> 404 + noindex (the SPA renders its own Not Found view)
+ */
+async function resolvePageForRequest(urlPath: string): Promise<{ status: number; override?: MetaOverride; known: boolean }> {
+  const p = normalizePath(urlPath);
+  const hs = /^\/horoscope\/([a-z-]+)$/.exec(p);
+  if (hs && resolveRoute(p)) {
+    const z = zodiacFromSlug(hs[1])!;
+    const daily = await dailyHoroscopeHtml(z.id, z.name);
+    return daily
+      ? { status: 200, known: true, override: { bodyHtml: staticBodyFor(p) + daily } }
+      : { status: 200, known: true };
+  }
+  if (resolveRoute(p)) return { status: 200, known: true };
+
+  if (/^\/panjika\/[^/]+$/.test(p) || /^\/horoscope\/[^/]+$/.test(p)) {
+    return { status: 404, known: false, override: { indexable: false, title: 'Page Not Found (404) • ASTROJUNCTION', description: 'The page you requested could not be found.', h1: 'Page not found' } };
+  }
+
+  const blogMatch = /^\/blogs\/([^/]+)$/.exec(p);
+  if (blogMatch) {
+    const slug = decodeURIComponent(blogMatch[1]);
+    const list = await getPublishedBlogs();
+    const blog = list?.find((b) => b.slug === slug);
+    if (blog) {
+      const description = (blog.preview || '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 160) || `Read ${blog.title} on Astro Junction.`;
+      return {
+        status: 200, known: true,
+        override: {
+          path: p, title: `${blog.title} • ASTROJUNCTION`, description, h1: blog.title,
+          indexable: true, ogType: 'article', ogImage: blog.image_url && /^https?:\/\//.test(blog.image_url) ? blog.image_url : undefined,
+        },
+      };
+    }
+    if (list) {
+      return { status: 404, known: false, override: { indexable: false, title: 'Page Not Found (404) • ASTROJUNCTION', description: 'The article you requested could not be found.', h1: 'Page not found' } };
+    }
+    // Backend unreachable: serve the shell without asserting anything about indexing.
+    return { status: 200, known: false, override: { indexable: false, title: 'Astro Junction Blog • ASTROJUNCTION', description: 'Vedic astrology articles from Astro Junction.', h1: 'Astro Junction Blog' } };
+  }
+
+  if (APP_NOINDEX_PATHS.some((x) => p === x || p.startsWith(`${x}/`))) {
+    return { status: 200, known: false, override: { indexable: false } };
+  }
+  return { status: 404, known: false, override: { indexable: false, title: 'Page Not Found (404) • ASTROJUNCTION', description: 'The page you requested could not be found.', h1: 'Page not found' } };
 }
 
 // Helper for XML escaping
@@ -889,12 +1002,11 @@ function escapeXml(unsafe: string): string {
   });
 }
 
-// Robots.txt Handler
-app.get('/robots.txt', (req, res) => {
-  const base = getShareBaseUrl() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
-  const defaultRobots = `User-agent: *\nAllow: /\nDisallow: /admin\nDisallow: /account\nDisallow: /s/\nDisallow: /login\nDisallow: /signup\nDisallow: /forgot-password\nDisallow: /reset-password\n\nSitemap: ${base}/sitemap.xml\n`;
+// Robots.txt Handler (always points at the canonical sitemap)
+app.get('/robots.txt', (_req, res) => {
   res.type('text/plain; charset=utf-8');
-  return res.send(defaultRobots);
+  res.setHeader('Cache-Control', 'public, max-age=3600');
+  return res.send(buildRobotsTxt());
 });
 
 // LLMs.txt Handler for AI Agents
@@ -912,122 +1024,36 @@ app.get('/llms.txt', (req, res) => {
       return res.sendFile(p);
     }
   }
-  const base = getShareBaseUrl() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
-  res.type('text/markdown; charset=utf-8');
-  return res.send(`# ASTROJUNCTION
-
-> AstroJunction is an authentic Vedic Astrology and spiritual intelligence platform offering accurate Janam Kundli, Daily Horoscope, Vedic Panchang, 36 Gun Ashtakoota Matchmaking, Numerology, and certified astrologer consultations.
-
-## Core Services & Tools
-- [Daily Horoscope & Panchang](${base}/daily): Real-time daily planetary forecasts, Tithi, Nakshatra, Rahu Kaal, and Shubh Muhurat.
-- [Vedic Janam Kundli](${base}/horoscope): Online birth chart generator with D1 Lagna and D9 Navamsha calculations.
-- [Kundli Milan / Matchmaking](${base}/matchmaking): Comprehensive 36 Gun Ashtakoota compatibility analysis and Dosha checking for marriage.
-- [Vedic Numerology Calculator](${base}/numerology): Instant calculation of Mulank (Root), Bhagyank (Destiny), and Chaldean/Pythagorean name numbers.
-- [Vedic Panjika Calendar](${base}/panjika): Complete Hindu religious calendar featuring Ekadashi, Purnima, Amavasya, and festival dates.
-- [Astrologer Consultations](${base}/consultations): 1-on-1 personalized guidance with verified Vedic astrology experts.
-- [Daivajna AI Life Counsellor](${base}/counsellor): Intelligent Vedic life counselling and personalized astrological remedies.
-
-## Articles & Wisdom
-- [Vedic Astrology Blogs](${base}/blogs): Curated articles on planetary transits, zodiac compatibility, Vedic rituals, gemstones, and spiritual growth.
-
-## Company & Policies
-- [About Us](${base}/about-us): Mission, heritage, and background of AstroJunction.
-- [Frequently Asked Questions (FAQ)](${base}/faq): Answers to common questions regarding Vedic calculations and platform features.
-- [Privacy Policy](${base}/privacy-policy): Data privacy, protection, and user confidentiality standards.
-- [Terms & Conditions](${base}/terms-and-conditions): Terms of platform usage and service agreements.
-- [Cookie Policy](${base}/cookie-policy): Information on cookies and local storage usage.
-`);
+  res.status(404).type('text/plain').send('Not found');
 });
 
-// Dynamic Sitemap Handler
-app.get('/sitemap.xml', async (req, res) => {
+// Dynamic Sitemap: canonical URLs only; lastmod only where a real date exists.
+app.get('/sitemap.xml', async (_req, res) => {
   try {
-    const base = getShareBaseUrl() || `${req.protocol}://${req.get('host') || 'localhost:3000'}`;
-    const staticPages = [
-      { loc: `${base}/`, changefreq: 'daily', priority: '1.0' },
-      { loc: `${base}/about-us`, changefreq: 'monthly', priority: '0.7' },
-      { loc: `${base}/privacy-policy`, changefreq: 'monthly', priority: '0.6' },
-      { loc: `${base}/terms-and-conditions`, changefreq: 'monthly', priority: '0.6' },
-      { loc: `${base}/faq`, changefreq: 'monthly', priority: '0.6' },
-      { loc: `${base}/cookie-policy`, changefreq: 'monthly', priority: '0.5' },
-      { loc: `${base}/blogs`, changefreq: 'daily', priority: '0.8' },
-    ];
-
-    const fallbackSlugs = [
-      'the-power-of-raj-yogas-how-kendra-and-trikona-conjunctions-unlock-high-status',
-      'navigating-saturn-return-shani-sade-sati-ancient-vedic-wisdom-for-karma-and-transformation',
-      'the-power-of-raj-yogas-unlocking-wealth-and-prosperity-in-vedic-astrology',
-      'vedic-numerology-and-life-path-numbers-decoding-soul-contracts-through-sacred-vibration',
-      'vedic-kundli-milan-and-36-guna-ashta-koota-compatibility-guide'
-    ];
-
-    let blogs: any[] = [];
-    const backendUrl = (process.env.VITE_API_BASE_URL || 'http://127.0.0.1:5001').replace(/\/+$/, '');
-
-    try {
-      const response = await fetch(`${backendUrl}/api/blogs`, {
-        signal: AbortSignal.timeout(4000),
+    const entries = sitemapEntries();
+    const blogs = await getPublishedBlogs();
+    for (const blog of blogs || []) {
+      const dateVal = blog.updated_at || blog.created_at;
+      const d = dateVal ? new Date(dateVal) : null;
+      entries.push({
+        loc: canonicalUrl(`/blogs/${encodeURI(blog.slug)}`),
+        lastmod: d && !isNaN(d.getTime()) ? d.toISOString().split('T')[0] : undefined,
+        changefreq: 'weekly',
+        priority: '0.7',
       });
-      if (response.ok) {
-        const json: any = await response.json();
-        blogs = Array.isArray(json?.data) ? json.data : (Array.isArray(json) ? json : []);
-      }
-    } catch {
-      // Backend fetch failed, use fallback slugs
     }
-
-    let xml = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n`;
-
-    for (const page of staticPages) {
-      xml += `  <url>\n    <loc>${escapeXml(page.loc)}</loc>\n    <changefreq>${page.changefreq}</changefreq>\n    <priority>${page.priority}</priority>\n  </url>\n`;
+    // Panjika day pages are opt-in: enable only after the backend panjika API is verified.
+    const panjikaDays = Math.min(parseInt(process.env.SITEMAP_PANJIKA_DAYS || '0', 10) || 0, 90);
+    for (let i = 0; i < panjikaDays; i++) {
+      const iso = new Date(Date.now() + i * 86400000).toISOString().slice(0, 10);
+      if (isValidPanjikaDate(iso)) entries.push({ loc: canonicalUrl(`/panjika/${iso}`), changefreq: 'monthly', priority: '0.5' });
     }
-
-    if (blogs && blogs.length > 0) {
-      for (const blog of blogs) {
-        const slug = blog.slug || blog.id;
-        if (!slug) continue;
-        let lastmodTag = '';
-        const dateVal = blog.updated_at || blog.created_at;
-        if (dateVal) {
-          try {
-            const d = new Date(dateVal);
-            if (!isNaN(d.getTime())) {
-              lastmodTag = `\n    <lastmod>${d.toISOString().split('T')[0]}</lastmod>`;
-            }
-          } catch {
-            // ignore date formatting errors
-          }
-        }
-        xml += `  <url>\n    <loc>${base}/blogs/${escapeXml(encodeURI(String(slug)))}</loc>${lastmodTag}\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-      }
-    } else {
-      for (const slug of fallbackSlugs) {
-        xml += `  <url>\n    <loc>${base}/blogs/${escapeXml(encodeURI(slug))}</loc>\n    <changefreq>weekly</changefreq>\n    <priority>0.8</priority>\n  </url>\n`;
-      }
-    }
-
-    xml += `</urlset>`;
-
     res.header('Content-Type', 'application/xml; charset=utf-8');
     res.header('Cache-Control', 'public, max-age=3600');
-    return res.send(xml);
+    return res.send(buildSitemapXml(entries));
   } catch (err) {
     console.error('Error generating dynamic sitemap:', err);
-    // Fallback to static sitemap if available
-    const possiblePaths = [
-      path.join(__dirname, 'public', 'sitemap.xml'),
-      path.join(__dirname, 'dist', 'sitemap.xml'),
-      path.join(process.cwd(), 'public', 'sitemap.xml'),
-      path.join(process.cwd(), 'astrojunction_fe', 'public', 'sitemap.xml'),
-      path.join(process.cwd(), 'dist', 'sitemap.xml'),
-    ];
-    for (const p of possiblePaths) {
-      if (fs.existsSync(p)) {
-        res.type('application/xml; charset=utf-8');
-        return res.sendFile(p);
-      }
-    }
-    res.status(500).type('text/plain').send('Error generating sitemap');
+    return res.status(500).type('text/plain').send('Error generating sitemap');
   }
 });
 
@@ -1041,9 +1067,13 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(process.cwd(), 'dist');
+    // redirect:false / index:false -> never bounce /about-us to /about-us/ (canonical has no trailing slash);
+    // HTML is served by the handler below so status codes and robots meta stay under our control.
     app.use(express.static(distPath, {
       maxAge: 31536000000,
       immutable: true,
+      redirect: false,
+      index: false,
       setHeaders: (res, filePath) => {
         if (filePath.endsWith('.html') || filePath.endsWith('robots.txt') || filePath.endsWith('llms.txt')) {
           res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
@@ -1052,23 +1082,27 @@ async function startServer() {
         }
       }
     }));
-    app.get('*', (req, res) => {
+    app.get('*', async (req, res) => {
       try {
-        const cleanPath = req.path.replace(/^\/+|\/+$/g, '');
-        const specificHtmlPath = cleanPath ? path.join(distPath, cleanPath, 'index.html') : '';
-        const targetHtmlPath = (specificHtmlPath && fs.existsSync(specificHtmlPath))
-          ? specificHtmlPath
-          : path.join(distPath, 'index.html');
-        const rawHtml = fs.readFileSync(targetHtmlPath, 'utf-8');
-        const finalHtml = targetHtmlPath === specificHtmlPath ? rawHtml : injectDynamicMeta(rawHtml, req);
+        // Missing files with an extension are real 404s, not SPA routes.
+        if (/\.[a-z0-9]{2,5}$/i.test(req.path) && !req.path.endsWith('.html')) {
+          return res.status(404).type('text/plain').send('Not found');
+        }
+        const urlPath = normalizePath(req.path);
+        const decision = await resolvePageForRequest(urlPath);
+        const cleanPath = urlPath.replace(/^\/+/, '');
+        const prerendered = cleanPath ? path.join(distPath, cleanPath, 'index.html') : path.join(distPath, 'index.html');
+        const rawHtml = fs.readFileSync(fs.existsSync(prerendered) ? prerendered : path.join(distPath, 'index.html'), 'utf-8');
+        const finalHtml = decision.known && !decision.override && fs.existsSync(prerendered)
+          ? rawHtml
+          : injectRouteMeta(rawHtml, urlPath, decision.override);
+        res.status(decision.status);
         res.setHeader('Content-Type', 'text/html; charset=utf-8');
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.setHeader('Pragma', 'no-cache');
-        res.setHeader('Expires', '0');
+        res.setHeader('Cache-Control', 'public, max-age=0, must-revalidate');
         res.send(finalHtml);
-      } catch {
-        res.setHeader('Cache-Control', 'no-cache, no-store, must-revalidate');
-        res.sendFile(path.join(distPath, 'index.html'));
+      } catch (err) {
+        console.error('HTML render error:', err);
+        res.status(500).sendFile(path.join(distPath, 'index.html'));
       }
     });
   }

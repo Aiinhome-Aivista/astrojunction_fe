@@ -73,6 +73,7 @@ import {
 } from './services/authApi';
 import * as profileApi from './services/profileApi';
 import { rotateSessionId } from './services/sessionTracker';
+import { PublicSeoApp, getPublicSeoRoute } from './components/seo/PublicSeoApp';
 
 const DEFAULT_PROFILES: UserProfile[] = [
   {
@@ -646,6 +647,13 @@ export function App() {
 
   const isRtl = language === 'ur';
 
+  // Public, crawlable SEO pages (tools, daily horoscope, panjika by date) render for everyone,
+  // before the auth check, so they paint immediately and never sit behind the login gate.
+  const publicSeoRoute = typeof window !== 'undefined' ? getPublicSeoRoute(window.location.pathname) : null;
+  if (publicSeoRoute) {
+    return <PublicSeoApp route={publicSeoRoute} theme={theme} toggleTheme={toggleTheme} />;
+  }
+
   if (!authChecked) {
     return (
       <div className="min-h-screen bg-[#0D0D0F] flex items-center justify-center">
@@ -729,7 +737,7 @@ export function App() {
     if (window.location.pathname === '/admin') {
       return (
         <>
-          <SEO {...landingSeo} title="Admin Login • ASTROJUNCTION" />
+          <SEO {...landingSeo} title="Admin Login • ASTROJUNCTION" noindex />
           <AdminLoginView onAuthenticated={handleAuthenticated} theme={theme} />
         </>
       );
@@ -737,7 +745,7 @@ export function App() {
 
     return (
       <>
-        <SEO {...landingSeo} />
+        <SEO {...landingSeo} useRegistry />
         <LandingPage
           key={landingResetKey}
           onLoginClick={() => { setAuthMode('login'); setShowAuthGate(true); }}
@@ -769,7 +777,7 @@ export function App() {
         : 'light bg-[#F0ECE1] text-[#0D0D0F] selection:bg-[#D4AF37] selection:text-[#FFFFFF]'
         }`}
     >
-      <SEO {...activeSeo} />
+      <SEO {...activeSeo} useRegistry={window.location.pathname !== '/'} />
       {/* Animated Space Background - Only in Dark Mode */}
       {theme === 'dark' && <StarfieldBackground />}
 

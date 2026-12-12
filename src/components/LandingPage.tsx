@@ -6,6 +6,7 @@ import { StarfieldBackground } from './StarfieldBackground';
 import { GlobalZodiacView } from './GlobalZodiacView';
 import PanjikaCalendarView from './PanjikaCalendarView';
 import { ZodiacCompatibilityMatrix } from './ZodiacCompatibilityMatrix';
+import { HomeSeoSection } from './seo/HomeSeoSection';
 import { Footer } from './Footer';
 import { FeaturePreviewModal, PREMIUM_FEATURES_CATALOG, PremiumFeatureDetail } from './FeaturePreviewModal';
 import { BlogCarousel, BlogPage, BlogPost } from './Blogs';
@@ -1133,6 +1134,7 @@ export function LandingPage({
                               {char}
                             </motion.span>
                           ))}
+                          <span className="sr-only"> </span>
                           {"JUNCTION".split("").map((char, index) => (
                             <motion.span
                               key={`v-${index}`}
@@ -1149,6 +1151,7 @@ export function LandingPage({
                               {char}
                             </motion.span>
                           ))}
+                          <span className="sr-only"> – </span>
                         </span>
                       ),
                       br: <br className="block my-0.5 sm:my-1" />,
@@ -1375,6 +1378,7 @@ export function LandingPage({
             </div>
           </div>
         )}
+        {currentView === 'landing' && <HomeSeoSection theme={theme} />}
         <Footer
           onOpenDisclaimer={onOpenDisclaimer}
           theme={theme}

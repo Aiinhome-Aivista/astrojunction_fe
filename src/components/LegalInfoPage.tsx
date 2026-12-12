@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { ArrowLeft, ChevronDown } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
+import { FAQ_ITEMS_EN } from '../seo/content';
 
 export type LegalPageView = 'about-us' | 'faq' | 'privacy-policy' | 'cookie-policy' | 'terms-and-conditions';
 
@@ -123,32 +124,8 @@ const FAQS_CONTENT: Record<string, {
   en: {
     title: 'Frequently Asked Questions',
     subtitle: 'Find clear answers to common questions about our calculations, Kundli accuracy, matchmaking, and account security.',
-    items: [
-      {
-        q: 'How accurate are the horoscope and planetary calculations on AstroJunction?',
-        a: 'AstroJunction leverages the world-renowned Swiss Ephemeris engine integrated with high-precision sidereal algorithms (Lahiri / Krishnamurti / Raman ayanamshas). Calculations have an astronomical precision down to 0.001 arcseconds, replicating the gold standard used by NASA astronomical tables and canonical Vedic scholars.'
-      },
-      {
-        q: 'What birth information is necessary to generate a complete Kundli?',
-        a: 'To calculate an accurate Janma Kundli (natal chart), you need your exact Date of Birth, Time of Birth (including minutes), and Place of Birth (City/State/Country). Exact coordinates and timezone offsets are automatically resolved by our planetary geocoding engine.'
-      },
-      {
-        q: 'How does the 36-Gunas Ashta Koota Matchmaking algorithm work?',
-        a: 'Our matchmaking module computes the 8 classical Vedic Kootas: Varna (1), Vashya (2), Tara (3), Yoni (4), Graha Maitri (5), Gana (6), Bhakoot (7), and Nadi (8), adding up to 36 points. It also checks for Manglik Dosha and provides specific Shanti remedies and cancelation exceptions (Pariharas).'
-      },
-      {
-        q: 'What is the 25-Year Vedic Destiny Roadmap?',
-        a: 'The 25-Year Roadmap analyzes your active and upcoming Vimshottari Mahadasha and Antardasha periods. It projects career inflection points, wealth accumulation phases, relationship transitions, and health vigilance windows across customizable 1 to 25-year horizons.'
-      },
-      {
-        q: 'Are my birth details and personal consultations private?',
-        a: 'Yes, 100%. We employ 256-bit TLS encryption in transit and secure database hashing at rest. Your birth time, chart details, and astrological questions are never sold, rented, or shared with third-party advertisers.'
-      },
-      {
-        q: 'How do I book a personalized consultation with a certified Daivajna?',
-        a: 'Visit the Consultations tab from the navigation bar. You can choose from our experienced panel of certified Vedic astrologers, select your focus area (Career, Marriage, Wealth, Health), and schedule an encrypted 1-on-1 session.'
-      }
-    ]
+    // Single source of truth shared with the FAQPage JSON-LD (src/seo/content.ts)
+    items: FAQ_ITEMS_EN
   },
   bn: {
     title: 'সাধারণ জিজ্ঞাসা (FAQ)',
@@ -608,6 +585,17 @@ export const LegalInfoPage: React.FC<LegalInfoPageProps> = ({
 
             <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>
               {about.p1}
+            </p>
+
+            <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>
+              {activeLang === 'en' ? (
+                <>
+                  Visit the <a href="/" className={`font-semibold underline decoration-[#C9A050] underline-offset-4 ${isLight ? 'text-[#8C6218]' : 'text-[#C9A050]'}`}>Astro Junction</a> homepage
+                  to try our free Kundli matching, birth chart and daily horoscope tools.
+                </>
+              ) : (
+                <a href="/" className={`font-semibold underline decoration-[#C9A050] underline-offset-4 ${isLight ? 'text-[#8C6218]' : 'text-[#C9A050]'}`}>Astro Junction</a>
+              )}
             </p>
 
             <p className={`text-sm sm:text-base leading-relaxed ${isLight ? 'text-[#4A453F]' : 'text-[#B8B4C2]'}`}>

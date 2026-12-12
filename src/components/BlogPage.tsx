@@ -16,8 +16,9 @@ import {
   ChevronLeft
 } from 'lucide-react';
 import { BlogPost } from './BlogCarousel';
-import { blogApi } from '../services/blogApi';
+import { blogApi, getBlogImageUrl } from '../services/blogApi';
 import { SEO } from './SEO';
+import { absoluteAsset, breadcrumbLd, canonicalUrl, ORGANIZATION_ID } from '../seo/site';
 import { stripHtmlTags } from './Blogs';
 
 interface BlogPageProps {
@@ -210,24 +211,27 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           ogImage={selectedBlog.image_url || '/blog_1.webp'}
           ogType="article"
           jsonLd={{
-            "@context": "https://schema.org",
-            "@type": "BlogPosting",
-            "headline": selectedBlog.title,
-            "description": blogDescription,
-            "image": selectedBlog.image_url ? [selectedBlog.image_url] : [],
-            "datePublished": selectedBlog.created_at || new Date().toISOString(),
-            "author": {
-              "@type": "Organization",
-              "name": "ASTROJUNCTION Vedic Scholars"
-            },
-            "publisher": {
-              "@type": "Organization",
-              "name": "ASTROJUNCTION",
-              "logo": {
-                "@type": "ImageObject",
-                "url": typeof window !== 'undefined' ? `${window.location.origin}/jyotishveda_logo_standard.png` : '/jyotishveda_logo_standard.png'
-              }
-            }
+            '@context': 'https://schema.org',
+            '@graph': [
+              {
+                '@type': 'BlogPosting',
+                mainEntityOfPage: canonicalUrl(`/blogs/${selectedBlog.slug || selectedBlog.id}`),
+                headline: selectedBlog.title,
+                description: blogDescription,
+                image: selectedBlog.image_url ? [absoluteAsset(getBlogImageUrl(selectedBlog.image_url))] : [],
+                datePublished: selectedBlog.created_at || undefined,
+                dateModified: selectedBlog.updated_at || selectedBlog.created_at || undefined,
+                author: selectedBlog.author
+                  ? { '@type': 'Person', name: selectedBlog.author }
+                  : { '@type': 'Organization', name: 'Astro Junction' },
+                publisher: { '@type': 'Organization', '@id': ORGANIZATION_ID, name: 'Astro Junction', logo: { '@type': 'ImageObject', url: absoluteAsset('/jyotishveda_logo_standard.png') } },
+              },
+              (({ '@context': _c, ...rest }) => rest)(breadcrumbLd([
+                { name: 'Home', path: '/' },
+                { name: 'Blog', path: '/blogs' },
+                { name: selectedBlog.title, path: `/blogs/${selectedBlog.slug || selectedBlog.id}` },
+              ])),
+            ],
           }}
         />
         {/* Sticky Sub-Header Navigation */}
@@ -330,7 +334,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
                 </div>
                 <div>
                   <div className="text-sm font-bold flex items-center space-x-1.5">
-                    <span className={isDark ? 'text-[#F0ECE1]' : 'text-gray-900'}>AstroJunction Masters</span>
+                    <span className={isDark ? 'text-[#F0ECE1]' : 'text-gray-900'}>{selectedBlog.author || 'AstroJunction Masters'}</span>
                     <span className="text-[10px] px-2 py-0.5 rounded-full bg-[#C9A050]/20 text-[#C9A050] font-semibold">
                       Verified
                     </span>
@@ -339,9 +343,12 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
                     <Calendar className="w-3 h-3" />
                     <span>
                       {selectedBlog.created_at
-                        ? new Date(selectedBlog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })
+                        ? <>Published <time dateTime={selectedBlog.created_at}>{new Date(selectedBlog.created_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time></>
                         : 'Authentic Vedic Archive'}
                     </span>
+                    {selectedBlog.updated_at && selectedBlog.created_at && selectedBlog.updated_at.slice(0, 10) !== selectedBlog.created_at.slice(0, 10) && (
+                      <span>· Updated <time dateTime={selectedBlog.updated_at}>{new Date(selectedBlog.updated_at).toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' })}</time></span>
+                    )}
                   </div>
                 </div>
               </div>
@@ -358,7 +365,7 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           <div className="relative rounded-3xl overflow-hidden mb-10 shadow-2xl border border-white/10 aspect-[16/9] sm:aspect-[21/9] bg-black/40">
             <img 
               src={selectedBlog.image_url || '/blog_1.webp'} 
-              alt={selectedBlog.title}
+              alt={`${selectedBlog.title} – featured image`}
               onError={(e) => {
                 (e.target as HTMLImageElement).src = '/blog_1.webp';
               }}
@@ -477,6 +484,17 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
           )}
 
           {/* Bottom Actions Bar */}
+          <nav aria-label="Related articles and tools" className={`mb-10 rounded-2xl border p-5 ${isDark ? 'border-[#2A2A2E] bg-[#141418]/70' : 'border-[#E5E1D8] bg-white/80'}`}>
+            <h2 className={`text-xl font-serif font-bold mb-3 ${isDark ? 'text-[#F0ECE1]' : 'text-[#0D0D0F]'}`}>Continue exploring</h2>
+            <ul className={`space-y-2 text-sm ${isDark ? 'text-[#B8B4C2]' : 'text-gray-700'}`}>
+              <li>Try our free <a className="underline text-[#C9A050]" href="/kundli-matching">Kundli matching (36 Gun Milan)</a> or generate your <a className="underline text-[#C9A050]" href="/birth-chart">birth chart</a>.</li>
+              <li>Check <a className="underline text-[#C9A050]" href="/marriage-compatibility">marriage compatibility</a> or read today’s <a className="underline text-[#C9A050]" href="/horoscope/aries-today">horoscope</a>.</li>
+              {relatedBlogs.map((rb) => (
+                <li key={rb.id}>Read next: <a className="underline text-[#C9A050]" href={`/blogs/${rb.slug || rb.id}`}>{rb.title}</a></li>
+              ))}
+            </ul>
+          </nav>
+
           <div className={`pt-8 pb-12 border-t flex flex-col sm:flex-row items-center justify-between gap-4 ${
             isDark ? 'border-[#2A2A2E]' : 'border-[#E5E1D8]'
           }`}>
@@ -571,8 +589,9 @@ export function BlogPage({ theme, onBack, initialBlog = null }: BlogPageProps) {
       isDark ? 'bg-[#0D0D0F] text-[#E5E1D8]' : 'bg-[#FAF8F5] text-[#0D0D0F]'
     }`}>
       <SEO
-        title="Vedic Astrology Blogs, Articles & Ancient Wisdom • ASTROJUNCTION"
-        description="Explore curated articles on planetary transits, zodiac compatibility, Vedic rituals, gemstones, and spiritual growth."
+        useRegistry
+        title="Vedic Astrology Blog & Guides | Astro Junction"
+        description="Read in-depth Vedic astrology guides on Kundli matching, Gun Milan, Manglik dosha, Sade Sati, birth charts and marriage compatibility from Astro Junction."
         keywords={["astrology blog", "vedic articles", "zodiac signs blog", "planetary transits", "vedic wisdom"]}
         ogImage="/blog_1.webp"
         ogType="website"
